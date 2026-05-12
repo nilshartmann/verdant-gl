@@ -1,0 +1,93 @@
+# verdant-gl — Workflow im Zielprojekt
+
+Diese Datei wird von [verdant-gl](https://github.com/) per `install.sh`
+ins Zielprojekt nach `.verdant-gl/workflow.md` gesynkt und soll Claude
+in einer frischen Session den Workflow erklären. Sie ist
+**read-only** im Sinne von: nicht im Zielprojekt anpassen — Änderungen
+werden beim nächsten `install.sh` überschrieben. Projektspezifische
+Ergänzungen gehören in `CLAUDE.md` oder in `*.local.md`-Templates.
+
+## Was verdant-gl ist
+
+Leichtgewichtiges Task-Management für lokale Solo-Projekte ohne
+externen Tracker. Tasks und Pläne liegen als Markdown im Repo.
+
+## Datei-Layout
+
+```
+docs/
+├─ tasks/
+│  ├─ <id>-<slug>.md          ← Ziel + Akzeptanzkriterien
+│  ├─ <id>-<slug>.plan.md     ← Implementierungsplan + Handoff
+│  └─ done/                   ← abgeschlossene Tasks (.md + .plan.md)
+└─ features/
+   └─ <name>/
+      ├─ README.md
+      └─ tasks/               ← Feature-spezifische Tasks (gleiche Struktur)
+```
+
+`<id>` ist 4-stellig zero-padded (`0042`), `<slug>` aus dem Titel
+abgeleitet.
+
+## Workflow — pro Task
+
+1. **Anlegen** auf `main`:
+   `vc-task-new "<titel>" [--feature <name>]`
+   → erzeugt `docs/tasks/<id>-<slug>.md`.
+2. **Beschreiben** (von Hand): Ziel und Akzeptanzkriterien ausfüllen.
+3. **Plan-Session** auf `main` (typisch Opus):
+   `/task-plan <id>` → schreibt `<id>-<slug>.plan.md` mit `## Plan`
+   und `## Handoff` (inkl. empfohlenem Modell und Branch-Modus).
+4. **Execute-Session** in neuer Claude-Instanz gemäß Handoff:
+   `/task-execute <id>` → ruft `vc-task-start` mit dem empfohlenen
+   Branch-Modus auf und arbeitet die Schritte ab.
+5. **Committen**: `/commit` → Commit mit Prefix `#<id>: <Subject>`
+   (englisch, Imperativ).
+6. **Doku-Drift** (optional): `/docs-update` → schlägt Edits an
+   Dokumentation vor, falls Code abweicht.
+7. **Abschließen**: `vc-task-finish <id>` → verschiebt `.md` +
+   `.plan.md` nach `done/` und macht Archiv-Commit. **Kein**
+   automatischer Merge nach `main`.
+
+## Skills
+
+| Skill | Zweck |
+|---|---|
+| `/task-plan <id>` | Plan-Agent erstellt Implementierungsplan |
+| `/task-execute <id>` | Lädt Plan, wechselt Branch, arbeitet Schritte ab |
+| `/commit [<id>]` | Commit mit Prefix `#<id>:` |
+| `/docs-update` | Erkennt Doku-Drift, schlägt Edits vor |
+
+## Bash-Scripts (`.verdant-gl/scripts/`)
+
+| Script | Zweck |
+|---|---|
+| `vc-task-new "<titel>" [--feature <name>]` | Task-Datei anlegen |
+| `vc-task-list` | Offene Tasks listen |
+| `vc-task-start <id> [--branch\|--worktree]` | Branch wechseln |
+| `vc-task-finish <id>` | Task archivieren |
+| `vc-feature-new "<name>"` | Feature-Ordner anlegen |
+
+## Branch-Modelle
+
+Der Plan-Agent empfiehlt im `## Handoff` einen Modus; `vc-task-start`
+setzt ihn um:
+
+- **`work` (Default):** alle Tasks auf einem gemeinsamen `work`-Branch.
+- **`--branch`:** eigener Branch `task/<id>-<slug>`, abgezweigt von `work`.
+- **`--worktree`:** separater Git-Worktree unter
+  `<repo>-worktrees/task/<id>-<slug>`.
+
+Empfohlenes Setup: Haupt-Repo bleibt auf `main` (für `vc-task-new`
+und Plan-Sessions), `work` läuft in einem Worktree daneben — beide
+Claude-Instanzen können parallel offen bleiben.
+
+## Konventionen
+
+- **Commits:** englisch, Imperativ, Prefix `#<id>:` wo Task vorhanden.
+  Kein `Co-Authored-By`-Footer, kein Claude-Hinweis.
+- **Tasks** werden nicht automatisch nach `main` gemergt — das macht
+  der User bewusst.
+- **Templates** (`.verdant-gl/templates/*.md`) sind per `*.local.md`
+  projektspezifisch überschreibbar; `*.local.md` wird vom Sync nicht
+  angefasst.

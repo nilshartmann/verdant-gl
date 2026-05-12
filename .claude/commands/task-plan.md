@@ -56,6 +56,8 @@ Plan-Datei.
      **Verifikationsbefehle**).
    - `.verdant-gl/templates/handoff.md` (oder `handoff.local.md`, falls
      vorhanden) — Vorlage für den Handoff-Abschnitt.
+   - `.verdant-gl/templates/planning-hints.md` — falls vorhanden, als
+     projektspezifische Planungshinweise einlesen; sonst überspringen.
 
 5. **Plan-Agenten starten.**
 
@@ -75,6 +77,9 @@ Plan-Datei.
    >
    > **Handoff-Vorlage** (`.verdant-gl/templates/handoff.md`):
    > \<Inhalt der Vorlage\>
+   >
+   > **Projektspezifische Planungshinweise** *(nur wenn `.verdant-gl/templates/planning-hints.md` vorhanden)*:
+   > \<Inhalt der Datei — diese Hinweise haben Vorrang vor generischen Planungsdefaults\>
    >
    > Erstelle für die Datei `\<PLAN_PATH\>` zwei Abschnitte:
    >

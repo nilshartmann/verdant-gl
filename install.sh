@@ -35,6 +35,7 @@ Die folgenden Verzeichnisse werden mit --delete synchronisiert
   $DEST/.claude/commands/
   $DEST/.verdant-gl/scripts/
   $DEST/.verdant-gl/templates/  (ohne --delete; *.local.md bleibt)
+  $DEST/.verdant-gl/workflow.md (überschrieben)
 
 EOF
 
@@ -61,6 +62,8 @@ rsync -av --delete \
 rsync -av \
   --exclude '*.local.md' \
   "$SRC/templates/" "$DEST/.verdant-gl/templates/"
+
+rsync -av "$SRC/workflow.md" "$DEST/.verdant-gl/workflow.md"
 
 chmod +x "$DEST/.verdant-gl/scripts/"vc-*
 

@@ -30,6 +30,45 @@ Optional in `~/.zshrc` oder `.envrc`:
 export PATH="$PATH:./.verdant-gl/scripts"
 ```
 
+## Nach der Installation
+
+`install.sh` legt Skills, Scripts, Templates und `.verdant-gl/workflow.md`
+ins Zielprojekt — Claude selbst muss noch auf die Workflow-Doku
+hingewiesen werden. Zwei kleine Schritte:
+
+### CLAUDE.md ergänzen
+
+In die projekt-eigene `CLAUDE.md` (falls nicht vorhanden: anlegen)
+eine kurze Referenz aufnehmen:
+
+```markdown
+## Workflow
+
+Dieses Projekt nutzt verdant-gl für Task-Management. Den vollständigen
+Workflow (Datei-Layout, Skills, Scripts, Branch-Modelle, Konventionen)
+beschreibt `.verdant-gl/workflow.md` — vor neuen Tasks oder unklarem
+Vorgehen dort nachschlagen.
+```
+
+Inhaltliche Updates landen automatisch beim nächsten `install.sh`-Lauf
+in `.verdant-gl/workflow.md`; die CLAUDE.md-Referenz bleibt stabil.
+
+### Onboarding-Prompt für eine erste Claude-Session
+
+In einer frischen Claude-Session im Projekt einmalig ausführen, damit
+Claude Projektstruktur und Workflow zusammen verinnerlicht:
+
+```
+Mach dich mit diesem Projekt vertraut:
+- Lies CLAUDE.md und .verdant-gl/workflow.md komplett.
+- Scanne die Verzeichnisstruktur auf oberster Ebene.
+- Schau dir – falls vorhanden – einen abgeschlossenen Task in
+  docs/tasks/done/ an, um den verdant-gl-Workflow in der Praxis zu sehen.
+- Fasse anschließend in 5–10 Sätzen zusammen: Worum geht es im Projekt,
+  wie ist es strukturiert, und wie läuft der verdant-gl-Workflow hier
+  konkret ab.
+```
+
 ## Footprint im Zielprojekt
 
 ```
@@ -38,7 +77,8 @@ projekt/
 │  └─ commands/         ← Skills (rsync)
 ├─ .verdant-gl/
 │  ├─ scripts/          ← vc-* Bash-Helper (rsync)
-│  └─ templates/        ← Templates + lokale *.local.md
+│  ├─ templates/        ← Templates + lokale *.local.md
+│  └─ workflow.md       ← Workflow-Doku für Claude (rsync)
 ├─ CLAUDE.md            ← projekt-spezifisch, von Hand
 └─ docs/
    ├─ tasks/
@@ -55,6 +95,8 @@ projekt/
 
 ### Schritt 1 — Task anlegen
 
+_Branch: `main`_
+
 Neuen Task mit Titel anlegen, optional unter einem Feature-Ordner.
 
 ```bash
@@ -64,14 +106,34 @@ Neuen Task mit Titel anlegen, optional unter einem Feature-Ordner.
 
 ### Schritt 2 — Task beschreiben
 
+_Branch: `main`_
+
 Task-Body von Hand ausfüllen: Ziel und Akzeptanzkriterien.
+
+```markdown
+# docs/tasks/0042-watering-endpoint-hinzufuegen.md
+## Ziel
+
+POST /api/watering/:zoneId soll eine Bewässerungszone für eine
+angegebene Dauer starten. Der Endpoint soll Eingaben validieren
+und Fehler als JSON zurückgeben.
+
+## Akzeptanzkriterien
+
+- [ ] POST /api/watering/:zoneId akzeptiert `{ duration: number }`
+- [ ] Ungültige Zone-IDs liefern 404
+- [ ] Fehlende oder negative duration liefert 400
+```
 
 ### Schritt 3 — Plan-Session
 
-Claude (typisch Opus) erstellt den Implementierungsplan. Der
-Plan-Agent schreibt `docs/tasks/0042-…plan.md` mit `## Plan` und
-`## Handoff`. Im Handoff steht das empfohlene Modell für die
-Execute-Session.
+_Branch: `main`_
+
+Claude (typisch Opus) erstellt den Implementierungsplan. Der Skill
+liest automatisch das zugehörige Task-Dokument (`0042-….md`) als
+Eingabe. Der Plan-Agent schreibt `docs/tasks/0042-…plan.md` mit
+`## Plan` und `## Handoff`. Im Handoff steht das empfohlene Modell
+für die Execute-Session.
 
 ```bash
 claude --model claude-opus-4-7 --effort medium
@@ -79,6 +141,9 @@ claude --model claude-opus-4-7 --effort medium
 ```
 
 ### Schritt 4 — Execute-Session
+
+_Branch: `work` / `task/0042-…` / Worktree — `vc-task-start` wechselt
+automatisch gemäß dem im Handoff empfohlenen Branch-Modell._
 
 In einer neuen Claude-Instanz, gemäß Handoff-Empfehlung. Der Skill
 ruft `vc-task-start` mit der passenden Branch-Option und arbeitet
@@ -91,6 +156,8 @@ claude --model claude-sonnet-4-6 --effort medium
 
 ### Schritt 5 — Committen
 
+_Branch: `work` oder `task/0042-…` (je nach gewähltem Branch-Modell)_
+
 Erstellt einen Commit mit dem Prefix `#<id>:`.
 
 ```bash
@@ -100,6 +167,8 @@ Erstellt einen Commit mit dem Prefix `#<id>:`.
 
 ### Schritt 6 — Doku-Drift prüfen (optional)
 
+_Branch: `work` oder `task/0042-…` (je nach gewähltem Branch-Modell)_
+
 Erkennt Abweichungen zwischen Dokumentation und den Branch-Änderungen
 und schlägt konkrete Edits vor.
 
@@ -108,6 +177,8 @@ und schlägt konkrete Edits vor.
 ```
 
 ### Schritt 7 — Task abschließen
+
+_Branch: `work` oder `task/0042-…` (je nach gewähltem Branch-Modell)_
 
 Verschiebt `.md` + `.plan.md` nach `done/` und macht einen
 Archiv-Commit. Kein automatischer Merge nach main.
@@ -139,30 +210,86 @@ Archiv-Commit. Kein automatischer Merge nach main.
 
 ### Templates (`.verdant-gl/templates/`)
 
-`task.md` ist die Vorlage für neue Task-Dateien — `vc-task-new` füllt
-sie aus. `feature-README.md` wird von `vc-feature-new` beim Anlegen
-eines Feature-Ordners verwendet. `handoff.md` definiert die Struktur
-des `## Handoff`-Abschnitts im Plan, den der Plan-Agent schreibt.
-
-Jedes Template kann projektspezifisch angepasst werden: Eine
+Mitgelieferte Templates können projektspezifisch angepasst werden: Eine
 `*.local.md`-Datei (z.B. `task.local.md`) im selben Verzeichnis wird
 beim `install.sh`-Sync **nicht** überschrieben.
 
-| Template | Override |
-|---|---|
-| `task.md` | `task.local.md` |
-| `feature-README.md` | `feature-README.local.md` |
-| `handoff.md` | `handoff.local.md` |
+| Template | Zweck | Override |
+|---|---|---|
+| `task.md` | Vorlage für neue Task-Dateien, wird von `vc-task-new` befüllt | `task.local.md` |
+| `feature-README.md` | Vorlage für Feature-Ordner, wird von `vc-feature-new` angelegt | `feature-README.local.md` |
+| `handoff.md` | Struktur des `## Handoff`-Abschnitts, den der Plan-Agent schreibt | `handoff.local.md` |
+| `planning-hints.md` | Projektspezifische Planungshinweise für den Plan-Agenten — wird von `/task-plan` eingelesen, falls vorhanden; **nicht** von verdant-gl mitgeliefert, sondern manuell angelegt | — |
 
 ## Branch-Modelle
 
-Per Default `work` (Working-Branch). Pro Task isolierbar:
+`vc-task-start` kennt drei Modi. Der Plan-Agent empfiehlt den passenden
+im `## Handoff`-Abschnitt; `/task-execute` reicht ihn automatisch weiter.
+Manuell aufrufbar ist das Script jederzeit auch direkt.
 
-- `--branch` → `task/<id>-<slug>` von `work` abgezweigt
-- `--worktree` → eigener Git-Worktree unter `~/develop/<repo>-worktrees/`
+### Modus 1 — `work` (Standard)
 
-Der Plan-Agent empfiehlt das passende Modell im `## Handoff`-Abschnitt;
-`/task-execute` reicht es automatisch an `vc-task-start` weiter.
+Alle Tasks laufen auf einem gemeinsamen `work`-Branch. Das ist der
+Default und reicht für die meisten Solo-Projekte, bei denen Tasks
+sequenziell abgearbeitet werden.
+
+```bash
+vc-task-start 42
+# → wechselt zu 'work' (legt ihn an, falls noch nicht vorhanden)
+```
+
+### Modus 2 — `--branch`
+
+Für jeden Task wird ein eigener Branch `task/<id>-<slug>` von `work`
+abgezweigt. Sinnvoll, wenn Tasks parallel laufen oder einzeln in
+`work` gemergt werden sollen.
+
+```bash
+vc-task-start 42 --branch
+# → legt 'task/0042-watering-endpoint-hinzufuegen' von 'work' ab
+#   und wechselt dorthin
+```
+
+Existiert der Branch bereits (z.B. nach einem Abbruch), wird
+einfach zu ihm gewechselt, ohne ihn neu anzulegen.
+
+### Modus 3 — `--worktree`
+
+Legt einen Git-Worktree in einem separaten Verzeichnis an. Das
+Haupt-Repo bleibt unberührt — beide Tasks sind gleichzeitig in
+verschiedenen Terminal-Fenstern bearbeitbar.
+
+```bash
+vc-task-start 42 --worktree
+# → legt Worktree an unter:
+#   ~/develop/<repo>-worktrees/task/0042-watering-endpoint-hinzufuegen
+# → Hinweis: cd in dieses Verzeichnis, dann /task-execute 42
+```
+
+Der Worktree-Branch wird von `work` abgezweigt (Fallback: `main`,
+falls `work` noch nicht existiert).
+
+### Empfehlung: `main` im Haupt-Repo, `work` als Worktree
+
+Egal welches Branch-Modell — es lohnt sich, das Haupt-Repo dauerhaft
+auf `main` stehen zu lassen und den Arbeits-Branch in einem separaten
+Worktree zu führen. Damit ist `main` jederzeit „sauber und ready":
+neue Tasks (`vc-task-new`, `/task-plan`) lassen sich starten, ohne den
+laufenden `work`- oder `task/*`-Branch zu unterbrechen.
+
+```bash
+# einmalig, neben dem Haupt-Repo:
+git worktree add ../<repo>-work work
+```
+
+Damit ergibt sich ein einfaches Arbeitsmodell:
+
+- `<repo>/` — Haupt-Repo, immer auf `main`, für `vc-task-new` und Plan-Sessions
+- `<repo>-work/` — Worktree mit `work` (oder `task/*`), für Execute-Sessions
+- ggf. weitere `task/*`-Worktrees, wenn `--worktree` verwendet wird
+
+Plan-Sessions laufen so im Haupt-Repo, Execute-Sessions im
+Worktree — beide Claude-Instanzen können parallel offen bleiben.
 
 ## Konventionen
 
