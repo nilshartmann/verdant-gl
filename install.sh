@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Wird im Zielprojekt-Root aufgerufen: ~/develop/verdant-gl/install.sh
+# Wird im Zielprojekt-Root aufgerufen: ~/develop/verdant-gl/install.sh [--yes]
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 DEST="$(pwd)"
+
+AUTO_YES=0
+for arg in "$@"; do
+  case "$arg" in
+    --yes|-y) AUTO_YES=1 ;;
+    *) echo "Fehler: unbekanntes Argument: $arg" >&2; exit 1 ;;
+  esac
+done
 
 if [[ ! -d "$DEST/.git" ]]; then
   echo "Fehler: kein Git-Repo im aktuellen Verzeichnis ($DEST)." >&2
@@ -15,6 +23,27 @@ fi
 if [[ "$SRC" == "$DEST" ]]; then
   echo "Fehler: install.sh darf nicht im Master-Repo selbst aufgerufen werden." >&2
   exit 1
+fi
+
+cat <<EOF
+verdant-gl installieren:
+  Quelle: $SRC
+  Ziel:   $DEST
+
+Die folgenden Verzeichnisse werden mit --delete synchronisiert
+(Inhalte im Ziel werden überschrieben oder gelöscht):
+  $DEST/.claude/commands/
+  $DEST/.claude/scripts/
+  $DEST/.claude/templates/  (ohne --delete; *.local.md bleibt)
+
+EOF
+
+if [[ $AUTO_YES -eq 0 ]]; then
+  read -r -p "Fortfahren? (j/n) " answer
+  case "$answer" in
+    j|J|y|Y) ;;
+    *) echo "Abgebrochen."; exit 1 ;;
+  esac
 fi
 
 echo "Sync verdant-gl: $SRC → $DEST"

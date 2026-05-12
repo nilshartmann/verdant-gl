@@ -11,7 +11,7 @@
 {{claude_command}}
 ```
 
-> `{{claude_command}}` ist die vollständige Kommandozeile, vom Plan-Agent komponiert aus den oben gewählten Werten — z.B. `claude --model sonnet-4.6 --effort medium`. Modell *und* Effort müssen immer enthalten sein.
+> `{{claude_command}}` ist die vollständige Kommandozeile, vom Plan-Agent komponiert aus den oben gewählten Werten — z.B. `claude --model claude-sonnet-4-6 --effort medium`. Modell *und* Effort müssen immer enthalten sein. Modell-IDs: `claude-opus-4-7`, `claude-sonnet-4-6`, `claude-haiku-4-5`.
 
 (dann in der neuen Session): `/task-execute {{id}}`
 
