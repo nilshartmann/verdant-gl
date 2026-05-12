@@ -78,7 +78,7 @@ else
 fi
 
 # Template ermitteln (local override hat Vorrang)
-TEMPLATE_DIR="$REPO_ROOT/.claude/templates"
+TEMPLATE_DIR="$REPO_ROOT/.verdant-gl/templates"
 TEMPLATE=""
 if [[ -f "$TEMPLATE_DIR/task.local.md" ]]; then
   TEMPLATE="$TEMPLATE_DIR/task.local.md"

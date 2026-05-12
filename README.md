@@ -21,15 +21,15 @@ cd ~/dein/projekt
 ~/develop/verdant-gl/install.sh
 ```
 
-Synchronisiert `.claude/commands/`, `.claude/scripts/` und
-`.claude/templates/` ins Zielprojekt. Vor dem Sync wird gefragt
+Synchronisiert `.claude/commands/`, `.verdant-gl/scripts/` und
+`.verdant-gl/templates/` ins Zielprojekt. Vor dem Sync wird gefragt
 (`--yes` zum Überspringen). `*.local.md`-Templates im Ziel bleiben
 unverändert.
 
 Optional in `~/.zshrc` oder `.envrc`:
 
 ```bash
-export PATH="$PATH:./.claude/scripts"
+export PATH="$PATH:./.verdant-gl/scripts"
 ```
 
 ## Footprint im Zielprojekt
@@ -37,7 +37,8 @@ export PATH="$PATH:./.claude/scripts"
 ```
 projekt/
 ├─ .claude/
-│  ├─ commands/         ← Skills (rsync)
+│  └─ commands/         ← Skills (rsync)
+├─ .verdant-gl/
 │  ├─ scripts/          ← vc-* Bash-Helper (rsync)
 │  └─ templates/        ← Templates + lokale *.local.md
 ├─ CLAUDE.md            ← projekt-spezifisch, von Hand
@@ -56,7 +57,7 @@ projekt/
 
 ```bash
 # 1. Task anlegen (optional unter einem Feature)
-.claude/scripts/vc-task-new "Watering-Endpoint hinzufügen"
+.verdant-gl/scripts/vc-task-new "Watering-Endpoint hinzufügen"
 # → docs/tasks/0042-watering-endpoint-hinzufuegen.md
 
 # 2. Task-Body ausfüllen (Ziel, Akzeptanzkriterien) — von Hand.
@@ -83,7 +84,7 @@ claude --model claude-sonnet-4-6 --effort medium
 
 # 7. Task abschließen — verschiebt .md + .plan.md nach done/,
 #    macht Archiv-Commit. Kein automatischer Merge nach main.
-.claude/scripts/vc-task-finish 42
+.verdant-gl/scripts/vc-task-finish 42
 ```
 
 ## Komponenten
@@ -97,7 +98,7 @@ claude --model claude-sonnet-4-6 --effort medium
 | `/commit [<id>]` | Commit mit Prefix `#<id>: <Subject>` (englisch, Imperativ) |
 | `/docs-update` | Erkennt Doku-Drift gegenüber Branch-Diff, schlägt konkrete Edits vor |
 
-### Bash-Scripts (`.claude/scripts/`)
+### Bash-Scripts (`.verdant-gl/scripts/`)
 
 | Script | Zweck |
 |---|---|
@@ -107,7 +108,7 @@ claude --model claude-sonnet-4-6 --effort medium
 | `vc-task-finish <id>` | Task + Plan nach `done/`, Archiv-Commit |
 | `vc-feature-new "<name>"` | Feature-Ordner mit README anlegen |
 
-### Templates (`.claude/templates/`)
+### Templates (`.verdant-gl/templates/`)
 
 | Template | Override |
 |---|---|

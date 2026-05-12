@@ -35,7 +35,7 @@ bleiben beim User.
 | Neue/entfernte Quellpfade oder Module (laut CLAUDE.md) | `CLAUDE.md` | Strukturübersicht, Modulbeschreibungen |
 | `compose.yaml`, `Dockerfile` | `README.md` | Setup-Voraussetzungen (DB, Services, …) |
 | `.claude/commands/**` (neu/gelöscht/umbenannt) | `CLAUDE.md`, `README.md` | Slash-Command-Aufzählungen |
-| `.claude/scripts/**` (neu/gelöscht) | `CLAUDE.md`, `README.md` | Script-Aufzählungen, Usage-Hinweise |
+| `.verdant-gl/scripts/**` (neu/gelöscht) | `CLAUDE.md`, `README.md` | Script-Aufzählungen, Usage-Hinweise |
 
 ## Ablauf
 
@@ -83,7 +83,7 @@ Wenn Modus 3 aktiv ist und der User zustimmt:
 - Lies `README.md` und `CLAUDE.md`.
 - Lies relevante Code-Stellen (genaue Pfade laut `CLAUDE.md`):
   Build-Deskriptoren, Hauptquellpfade, `.claude/commands/`,
-  `.claude/scripts/`.
+  `.verdant-gl/scripts/`.
 - Befunde wie in Schritt 4 zeigen, weiter ab Schritt 5.
 
 Cold-Read ist langsamer — nur ausführen, wenn explizit gewünscht.

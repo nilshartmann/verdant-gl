@@ -54,7 +54,7 @@ Plan-Datei.
 
    - `CLAUDE.md` im Repo-Root (Struktur, Konventionen,
      **Verifikationsbefehle**).
-   - `.claude/templates/handoff.md` (oder `handoff.local.md`, falls
+   - `.verdant-gl/templates/handoff.md` (oder `handoff.local.md`, falls
      vorhanden) — Vorlage für den Handoff-Abschnitt.
 
 5. **Plan-Agenten starten.**
@@ -73,7 +73,7 @@ Plan-Datei.
    > **Projektstruktur und Konventionen** (aus `CLAUDE.md`):
    > \<relevante Auszüge — insbesondere Verifikationsbefehl\>
    >
-   > **Handoff-Vorlage** (`.claude/templates/handoff.md`):
+   > **Handoff-Vorlage** (`.verdant-gl/templates/handoff.md`):
    > \<Inhalt der Vorlage\>
    >
    > Erstelle für die Datei `\<PLAN_PATH\>` zwei Abschnitte:
@@ -85,7 +85,7 @@ Plan-Datei.
    > - Edge Cases, Konventionen, Fallstricke?
    > - Verifikation nach jedem Schritt (Befehl laut `CLAUDE.md`).
    >
-   > **2. `## Handoff`** — nach dem Format aus `.claude/templates/handoff.md`.
+   > **2. `## Handoff`** — nach dem Format aus `.verdant-gl/templates/handoff.md`.
    > Platzhalter konkret füllen:
    > - **Modell:** vollständige Model-ID — `claude-opus-4-7`,
    >   `claude-sonnet-4-6` oder `claude-haiku-4-5`.

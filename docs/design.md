@@ -18,7 +18,7 @@
 | MRs/PRs | Pro Task ein PR nach main | **Keine MRs**, Working-Branch-Modell |
 | Branches | Pro Task ein Branch + Worktree | **Working-Branch `work`**, Per-Task-Branch nur optional |
 | Skill-Anzahl | 14 Skills | **4 Skills + 5 Bash-Scripts** |
-| Footprint im Projekt | `.claude/`, `.github/`, `WORKFLOW.md`, `.verdant-cc/` | **Nur `.claude/` und `CLAUDE.md`** |
+| Footprint im Projekt | `.claude/`, `.github/`, `WORKFLOW.md`, `.verdant-cc/` | **`.claude/`, `.verdant-gl/` und `CLAUDE.md`** |
 | Sync | Git Subtree + Sync-Script | **rsync von lokalem Master-Repo** |
 | Plattform | OS-agnostisch | **Nur macOS** |
 
@@ -26,7 +26,7 @@
 
 1. **Strikte Trennung Plan/Ausführung.** Das ist das eine zentrale Ziel — physisch, durch zwei Dateien pro Task; durch zwei Sessions (Plan-Session + Execute-Session); durch klare Skill-Trennung `/task-plan` vs. `/task-execute`.
 2. **Maximale Reduktion.** So wenig Mechanik wie nötig. Lieber von Hand machen als einen Skill dafür.
-3. **Minimaler Footprint im Zielprojekt.** Nur `.claude/` und `CLAUDE.md` — kein Workflow-Wildwuchs in Projekt-Roots.
+3. **Minimaler Footprint im Zielprojekt.** Nur `.claude/` (Skills), `.verdant-gl/` (Scripts + Templates) und `CLAUDE.md` — kein Workflow-Wildwuchs in Projekt-Roots.
 4. **Offline-fähig.** Kein API-Call gegen einen externen Tracker (gerade bei Hosts hinter VPN ein Vorteil).
 
 ---
@@ -83,7 +83,8 @@ verdant-gl/
 ```
 echtes-projekt/
 ├─ .claude/
-│  ├─ commands/                       ← rsync-Kopie aus Master
+│  └─ commands/                       ← rsync-Kopie aus Master
+├─ .verdant-gl/
 │  ├─ scripts/                        ← rsync-Kopie aus Master
 │  └─ templates/                      ← rsync-Kopie + lokale Overrides
 │     ├─ task.md
@@ -120,7 +121,7 @@ echtes-projekt/
    - Task-Datei (Ziel-Beschreibung)
    - Falls Task in Feature-Ordner: `README.md` des Features
    - `CLAUDE.md` des Projekts (Build-Befehle, Konventionen)
-   - `.claude/templates/handoff.md` (Vorlage für Handoff-Block, ggf. `.local.md`-Override)
+   - `.verdant-gl/templates/handoff.md` (Vorlage für Handoff-Block, ggf. `.local.md`-Override)
 4. Plan-Agent (`subagent_type: Plan`) briefen: schreib `## Plan` und `## Handoff` in die Datei `docs/.../<id>-<slug>.plan.md`.
 5. Am Ende: kopier-fertigen Block ausgeben für den User. Modell **und** Effort sind vom Plan-Agent gewählt; die Ausgabe ist immer mit beidem (Beispiel; konkrete Werte je nach Plan):
    ```
@@ -196,7 +197,7 @@ Im Wesentlichen wie heutiger verdant-cc-Skill, leicht angepasst: gleicht Branch-
 
 ## Bash-Script-Spezifikationen
 
-Alle Scripts in `.claude/scripts/`, ausführbar (`chmod +x`), Shebang `#!/usr/bin/env bash`, `set -euo pipefail`.
+Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`), Shebang `#!/usr/bin/env bash`, `set -euo pipefail`.
 
 ### `vc-task-new "<titel>" [--feature <name>]`
 
@@ -206,7 +207,7 @@ Alle Scripts in `.claude/scripts/`, ausführbar (`chmod +x`), Shebang `#!/usr/bi
 3. Ziel-Verzeichnis:
    - Ohne `--feature`: `docs/tasks/`
    - Mit `--feature <name>`: `docs/features/<name>/tasks/` (Verzeichnis muss existieren, sonst Abbruch mit Hinweis auf `vc-feature-new`).
-4. Datei aus `.claude/templates/task.md` (oder `.local.md`-Override) anlegen, Platzhalter ersetzen (`{{id}}`, `{{slug}}`, `{{title}}`, `{{date}}`).
+4. Datei aus `.verdant-gl/templates/task.md` (oder `.local.md`-Override) anlegen, Platzhalter ersetzen (`{{id}}`, `{{slug}}`, `{{title}}`, `{{date}}`).
 5. Pfad der angelegten Datei ausgeben.
 
 ### `vc-task-list`
@@ -336,7 +337,7 @@ if [[ ! -d "$DEST/.git" ]]; then
   exit 1
 fi
 
-mkdir -p "$DEST/.claude/commands" "$DEST/.claude/scripts" "$DEST/.claude/templates"
+mkdir -p "$DEST/.claude/commands" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
 
 rsync -av --delete \
   --exclude '*.local.md' \
@@ -344,15 +345,15 @@ rsync -av --delete \
   "$SRC/.claude/commands/" "$DEST/.claude/commands/"
 
 rsync -av --delete \
-  "$SRC/.claude/scripts/" "$DEST/.claude/scripts/"
+  "$SRC/.claude/scripts/" "$DEST/.verdant-gl/scripts/"
 
 rsync -av \
   --exclude '*.local.md' \
-  "$SRC/templates/" "$DEST/.claude/templates/"
+  "$SRC/templates/" "$DEST/.verdant-gl/templates/"
 
-chmod +x "$DEST/.claude/scripts/"vc-*
+chmod +x "$DEST/.verdant-gl/scripts/"vc-*
 
-echo "verdant-gl synced. Optional: PATH=\$PATH:./.claude/scripts hinzufügen."
+echo "verdant-gl synced. Optional: PATH=\$PATH:./.verdant-gl/scripts hinzufügen."
 ```
 
 Manueller Aufruf:

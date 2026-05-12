@@ -47,9 +47,9 @@ auf und arbeitet dann den `## Plan`-Abschnitt der Reihe nach ab.
    Je nach Modus:
 
    ```bash
-   .claude/scripts/vc-task-start <id>            # work (default)
-   .claude/scripts/vc-task-start <id> --branch    # branch
-   .claude/scripts/vc-task-start <id> --worktree  # worktree
+   .verdant-gl/scripts/vc-task-start <id>            # work (default)
+   .verdant-gl/scripts/vc-task-start <id> --branch    # branch
+   .verdant-gl/scripts/vc-task-start <id> --worktree  # worktree
    ```
 
    Die Ausgabe des Scripts dem User zeigen. Bei `--worktree`: das
@@ -82,7 +82,7 @@ auf und arbeitet dann den `## Plan`-Abschnitt der Reihe nach ab.
    - Akzeptanzkriterien aus der Task-Datei: erfüllt / offen.
    - Nächste Schritte vorschlagen:
      - `/commit` falls noch ungestaged.
-     - `.claude/scripts/vc-task-finish <id>` zum Archivieren.
+     - `.verdant-gl/scripts/vc-task-finish <id>` zum Archivieren.
 
 ## Hinweise
 

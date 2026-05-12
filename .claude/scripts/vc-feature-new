@@ -36,7 +36,7 @@ fi
 mkdir -p "$FEATURE_DIR/tasks/done"
 
 # Template ermitteln
-TEMPLATE_DIR="$REPO_ROOT/.claude/templates"
+TEMPLATE_DIR="$REPO_ROOT/.verdant-gl/templates"
 TEMPLATE=""
 if [[ -f "$TEMPLATE_DIR/feature-README.local.md" ]]; then
   TEMPLATE="$TEMPLATE_DIR/feature-README.local.md"

@@ -33,8 +33,8 @@ verdant-gl installieren:
 Die folgenden Verzeichnisse werden mit --delete synchronisiert
 (Inhalte im Ziel werden überschrieben oder gelöscht):
   $DEST/.claude/commands/
-  $DEST/.claude/scripts/
-  $DEST/.claude/templates/  (ohne --delete; *.local.md bleibt)
+  $DEST/.verdant-gl/scripts/
+  $DEST/.verdant-gl/templates/  (ohne --delete; *.local.md bleibt)
 
 EOF
 
@@ -48,7 +48,7 @@ fi
 
 echo "Sync verdant-gl: $SRC → $DEST"
 
-mkdir -p "$DEST/.claude/commands" "$DEST/.claude/scripts" "$DEST/.claude/templates"
+mkdir -p "$DEST/.claude/commands" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
 
 rsync -av --delete \
   --exclude '*.local.md' \
@@ -56,18 +56,18 @@ rsync -av --delete \
   "$SRC/.claude/commands/" "$DEST/.claude/commands/"
 
 rsync -av --delete \
-  "$SRC/.claude/scripts/" "$DEST/.claude/scripts/"
+  "$SRC/.claude/scripts/" "$DEST/.verdant-gl/scripts/"
 
 rsync -av \
   --exclude '*.local.md' \
-  "$SRC/templates/" "$DEST/.claude/templates/"
+  "$SRC/templates/" "$DEST/.verdant-gl/templates/"
 
-chmod +x "$DEST/.claude/scripts/"vc-*
+chmod +x "$DEST/.verdant-gl/scripts/"vc-*
 
 echo ""
 echo "verdant-gl erfolgreich installiert."
 echo ""
 echo "Empfehlung: PATH zum Projekt-Root setzen:"
-echo "  export PATH=\"\$PATH:$DEST/.claude/scripts\""
+echo "  export PATH=\"\$PATH:$DEST/.verdant-gl/scripts\""
 echo ""
 echo "Oder einmalig per Shell-Alias bzw. in .envrc (direnv)."
