@@ -1,0 +1,32 @@
+# verdant-gl — für Claude
+
+`verdant-gl` ist Workflow-Tooling, kein Anwendungsprojekt: 4 Skills + 5 Bash-Scripts + 3 Templates + Installer. Das ist alles.
+
+## Wenn du hier arbeitest
+
+- **Was und wie:** [`README.md`](./README.md) — Nutzersicht (Installation, Skills, Scripts, Templates, Workflow).
+- **Warum:** [`docs/design.md`](./docs/design.md) — alle Designentscheidungen mit Begründung, inkl. „Bewusst weggelassen". Bevor du etwas hinzufügst, prüf diese Liste — vieles ist absichtlich nicht da.
+- **Code als Quelle der Wahrheit:** `.claude/scripts/` und `.claude/commands/` — schau direkt rein, statt zu raten.
+
+## Validieren
+
+End-to-End-Test gegen ein separates Test-Repo (z.B. `~/develop/verdant-gl-test/`): leer initialisieren, `~/develop/verdant-gl/install.sh` laufen lassen, dann `vc-task-new`, `/task-plan`, `/task-execute`, `/commit`, `vc-task-finish` durchspielen. Test-Repo nicht ins Master mergen.
+
+Wenn du Bash änderst: `bash -n script` für Syntax, dann manuell ausführen. Keine Test-Suite — es gibt keine.
+
+## Konventionen
+
+- **Plattform:** macOS-only. `rsync`, BSD-`find`, Bash 3.2 sind ok; GNU-Tools nicht voraussetzen.
+- **Commits:** englisch, Imperativ, Prefix `#<id>:` wo Task vorhanden. Kein `Co-Authored-By`, kein Claude-Hinweis.
+- **Bash-Style:** `#!/usr/bin/env bash`, `set -euo pipefail`, defensiv mit Pfaden (auch mit Spaces).
+- **Skill-Frontmatter:** wenn du einen Skill änderst, halte den `description`-Frontmatter aktuell — Claude-Listing zieht ihn.
+- **Keine API-Calls** gegen Tracker (`gh`, `glab`). Bewusst raus, siehe `docs/design.md`.
+
+## Was du nicht reinholst
+
+- Keine GitHub-/GitLab-API-Aufrufe, keine Issue-Synchronisierung.
+- Keine zusätzlichen Skills „weil es praktisch wäre" — die Reduktion auf 4 ist Absicht.
+- Keine Plattform-Portabilität.
+- Kein Co-Authored-By in Commits oder Hinweise auf Claude in Dateien.
+
+Bei Unsicherheit: `docs/design.md` lesen oder fragen.

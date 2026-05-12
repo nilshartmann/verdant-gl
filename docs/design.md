@@ -1,0 +1,447 @@
+# verdant-gl — Design-Spezifikation
+
+**Status:** Design abgeschlossen 2026-05-12, Implementierung umgesetzt 2026-05-12.
+**Vorlage / Inspiration:** [`verdant-cc`](https://github.com/nilshartmann/verdant-cc) — `verdant-gl` ist eigenständig, kein Fork, kein Subtree.
+
+---
+
+## Kontext
+
+`verdant-gl` ist ein leichtgewichtiger Claude-Code-Workflow für **lokale Projekte ohne externen Tracker** (macOS-only, Solo-Nutzung; Erweiterung auf 2 Personen ohne MR-Zwang denkbar). Er entsteht aus dem `verdant-cc`-Workflow, aber mit anderen Annahmen und deutlich reduzierter Komplexität.
+
+### Wesentliche Unterschiede zu verdant-cc
+
+| Aspekt | verdant-cc | verdant-gl |
+|---|---|---|
+| Tracker | GitHub Issues (`gh`) | **Lokale Markdown-Dateien**, kein Tracker |
+| Hosting | GitHub | beliebig — rein als Code-Host, keine API-Zugriffe |
+| MRs/PRs | Pro Task ein PR nach main | **Keine MRs**, Working-Branch-Modell |
+| Branches | Pro Task ein Branch + Worktree | **Working-Branch `work`**, Per-Task-Branch nur optional |
+| Skill-Anzahl | 14 Skills | **4 Skills + 5 Bash-Scripts** |
+| Footprint im Projekt | `.claude/`, `.github/`, `WORKFLOW.md`, `.verdant-cc/` | **Nur `.claude/` und `CLAUDE.md`** |
+| Sync | Git Subtree + Sync-Script | **rsync von lokalem Master-Repo** |
+| Plattform | OS-agnostisch | **Nur macOS** |
+
+### Zielsetzung
+
+1. **Strikte Trennung Plan/Ausführung.** Das ist das eine zentrale Ziel — physisch, durch zwei Dateien pro Task; durch zwei Sessions (Plan-Session + Execute-Session); durch klare Skill-Trennung `/task-plan` vs. `/task-execute`.
+2. **Maximale Reduktion.** So wenig Mechanik wie nötig. Lieber von Hand machen als einen Skill dafür.
+3. **Minimaler Footprint im Zielprojekt.** Nur `.claude/` und `CLAUDE.md` — kein Workflow-Wildwuchs in Projekt-Roots.
+4. **Offline-fähig.** Kein API-Call gegen einen externen Tracker (gerade bei Hosts hinter VPN ein Vorteil).
+
+---
+
+## Designentscheidungen — Übersicht
+
+| Entscheidung | Wahl | Begründung (kurz) |
+|---|---|---|
+| Task-Storage | Lokale Markdown-Dateien | VPN-Latenz, leichtgewichtig, kein MR-Workflow |
+| Plan-Storage | Separate Datei `*.plan.md` neben Task-Datei | Physische Trennung Plan/Ausführung |
+| ID-Vergabe | Global eindeutig, 4-stellig zero-padded (`0042`) | Eindeutig im Commit-Prefix `#42:`, überlebt Umzüge |
+| Status-Tracking | Ordner-basiert (`done/` für erledigt) | Keine Frontmatter-Pflege, visuell durch `ls` |
+| `ideas/`-Trichter | weg | Solo-Setup, schärfen geht von Hand |
+| Features | Optional, als Ordner mit `README.md` + eigenem `tasks/`-Unterordner | Lockere Klammer, kein eigener Skill |
+| Branching | Working-Branch `work` als Default, Per-Task-Branch optional, Worktree optional | Reduziert Overhead bei Solo |
+| Merge nach main | Manuell, kein Skript | Kein MR-Zwang, du entscheidest |
+| Skill-Anzahl | 4 Skills | `/task-plan`, `/task-execute`, `/commit`, `/docs-update` |
+| Mechanik | 5 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new` |
+| Commit-Sprache | Englisch, Imperativ, Prefix `#<id>:` | Konvention beibehalten |
+| Plattform | macOS-only | Vereinfachung |
+| Sync | `rsync` aus Master, manuell | Eine Quelle der Wahrheit |
+| Override-Mechanismus | `*.local.md` für Templates pro Projekt | Anpassbarkeit ohne Master-Edits |
+
+---
+
+## Topologie
+
+### Master-Repo (`~/develop/verdant-gl/`)
+
+```
+verdant-gl/
+├─ .claude/
+│  ├─ commands/                       ← Skills
+│  │  ├─ task-plan.md
+│  │  ├─ task-execute.md
+│  │  ├─ commit.md
+│  │  └─ docs-update.md
+│  └─ scripts/                        ← Bash-Helper
+│     ├─ vc-task-new
+│     ├─ vc-task-list
+│     ├─ vc-task-start
+│     ├─ vc-task-finish
+│     └─ vc-feature-new
+├─ templates/
+│  ├─ task.md                         ← Task-File-Template
+│  ├─ feature-README.md
+│  └─ handoff.md                      ← Vorlage für Handoff-Block in Plan-Datei
+├─ install.sh                         ← rsync-Sync nach Zielprojekt
+└─ README.md
+```
+
+### Zielprojekt (nach `install.sh`)
+
+```
+echtes-projekt/
+├─ .claude/
+│  ├─ commands/                       ← rsync-Kopie aus Master
+│  ├─ scripts/                        ← rsync-Kopie aus Master
+│  └─ templates/                      ← rsync-Kopie + lokale Overrides
+│     ├─ task.md
+│     └─ task.local.md                ← optional, vom Sync ausgenommen
+├─ CLAUDE.md                          ← projekt-spezifisch, von Hand gepflegt
+└─ docs/
+   ├─ tasks/
+   │  ├─ 0042-watering-endpoint.md
+   │  ├─ 0042-watering-endpoint.plan.md
+   │  └─ done/
+   │     └─ 0041-cleanup-logging.md
+   └─ features/
+      └─ auth-revamp/
+         ├─ README.md
+         └─ tasks/
+            ├─ 0050-add-jwt.md
+            ├─ 0050-add-jwt.plan.md
+            └─ done/
+```
+
+---
+
+## Skill-Spezifikationen
+
+### `/task-plan <id>`
+
+**Zweck:** Plan-Agent erstellt Implementierungsplan, schreibt `<id>-<slug>.plan.md`.
+
+**Ablauf:**
+
+1. Task-Datei finden (rekursive Suche unter `docs/` nach `<id>-*.md`, nicht in `done/` oder `.plan.md`).
+2. Falls `<...>.plan.md` schon existiert: User fragen (überschreiben/anhängen/abbrechen).
+3. Kontext sammeln:
+   - Task-Datei (Ziel-Beschreibung)
+   - Falls Task in Feature-Ordner: `README.md` des Features
+   - `CLAUDE.md` des Projekts (Build-Befehle, Konventionen)
+   - `.claude/templates/handoff.md` (Vorlage für Handoff-Block, ggf. `.local.md`-Override)
+4. Plan-Agent (`subagent_type: Plan`) briefen: schreib `## Plan` und `## Handoff` in die Datei `docs/.../<id>-<slug>.plan.md`.
+5. Am Ende: kopier-fertigen Block ausgeben für den User. Modell **und** Effort sind vom Plan-Agent gewählt; die Ausgabe ist immer mit beidem (Beispiel; konkrete Werte je nach Plan):
+   ```
+   Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
+
+   Execute-Session starten:
+     claude --model sonnet-4.6 --effort medium
+   Dann in der neuen Session:
+     /task-execute 42
+   ```
+
+**Format der `.plan.md`-Datei:**
+
+```markdown
+# Plan: <Task-Titel> (#<id>)
+
+## Plan
+
+1. Schritt …
+2. Schritt …
+…
+
+## Handoff
+
+**Modell:** Sonnet 4.6
+**Effort:** medium
+**Grund:** Klare Schrittfolge, keine Architektur-Entscheidungen.
+**Branch-Empfehlung:** Working-Branch (Default) — oder `--branch` / `--worktree` falls isoliert nötig
+
+**Session starten:**
+
+```
+claude --model sonnet-4.6 --effort medium
+```
+
+**Prompt für Execute-Session** (wird von `/task-execute` automatisch geladen):
+
+> Du sollst Task #<id> umsetzen. Lies `docs/tasks/<id>-<slug>.md` (Ziel) und `docs/tasks/<id>-<slug>.plan.md` (Plan, dieser File). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: <verifikations-befehl laut CLAUDE.md>. Commit nach jedem (oder nach logischen Einheiten von) Schritt mit `/commit`. Wenn du auf Unklarheiten stößt, halte an und frag den User.
+```
+
+### `/task-execute <id>`
+
+**Zweck:** Execute-Session bootstrappen — den Handoff-Prompt aus der `.plan.md`-Datei laden und ausführen.
+
+**Ablauf:**
+
+1. `<id>-<slug>.plan.md` finden und lesen.
+2. Branch-Empfehlung aus `## Handoff` extrahieren.
+3. `vc-task-start <id>` mit entsprechenden Flags aufrufen (`--branch` oder `--worktree` falls empfohlen, sonst nur Branch-Wechsel auf `work`).
+4. Den `Prompt für Execute-Session`-Abschnitt aus `## Handoff` extrahieren und als eigene Operating-Anweisung anwenden — d.h. die Session arbeitet ab jetzt nach diesem Prompt.
+5. Schritte aus `## Plan` der Reihe nach umsetzen, Verifikation laut CLAUDE.md, Commits via `/commit`.
+
+### `/commit`
+
+**Zweck:** Commit mit Task-ID-Prefix anlegen.
+
+**Ablauf:**
+
+1. `git status`, `git diff` lesen.
+2. Aktuellen Branch lesen (`task/<id>-<slug>` oder Working-Branch — beim Working-Branch: aktuelle Task-ID erkennen, z.B. anhand des zuletzt geöffneten Plan-Files oder explizit per Argument).
+3. Subject formulieren: englisch, Imperativ, Prefix `#<id>: `.
+4. Sensitive Pfade ausschließen (`.env*`, `*credentials*`, `*.pem`, `*.key`, `*.p12`, `*.local.json`, `*.token`).
+5. Staged + Unstaged anzeigen, User bestätigen, dann committen.
+6. Kein `Co-Authored-By` / kein Claude-Hinweis (Konvention).
+
+### `/docs-update`
+
+**Zweck:** Doku-Drift erkennen (CLAUDE.md, README im Repo).
+
+Im Wesentlichen wie heutiger verdant-cc-Skill, leicht angepasst: gleicht Branch-Diff (Working-Branch vs. `main` oder explizit `origin/main..HEAD`) gegen CLAUDE.md/README.md ab und schlägt konkrete Edits vor.
+
+---
+
+## Bash-Script-Spezifikationen
+
+Alle Scripts in `.claude/scripts/`, ausführbar (`chmod +x`), Shebang `#!/usr/bin/env bash`, `set -euo pipefail`.
+
+### `vc-task-new "<titel>" [--feature <name>]`
+
+**Funktion:**
+1. Nächste freie ID finden: höchste vorhandene ID unter `docs/tasks/**/*.md` + 1, 4-stellig zero-padded.
+2. Slug aus Titel: lowercase, Sonderzeichen → `-`, Mehrfach-`-` zusammenziehen.
+3. Ziel-Verzeichnis:
+   - Ohne `--feature`: `docs/tasks/`
+   - Mit `--feature <name>`: `docs/features/<name>/tasks/` (Verzeichnis muss existieren, sonst Abbruch mit Hinweis auf `vc-feature-new`).
+4. Datei aus `.claude/templates/task.md` (oder `.local.md`-Override) anlegen, Platzhalter ersetzen (`{{id}}`, `{{slug}}`, `{{title}}`, `{{date}}`).
+5. Pfad der angelegten Datei ausgeben.
+
+### `vc-task-list`
+
+**Funktion:**
+1. Alle `*.md`-Files unter `docs/tasks/` und `docs/features/*/tasks/` finden (nicht in `done/`, nicht `*.plan.md`).
+2. Pro Eintrag formatiert ausgeben: ID, Titel (aus erster `# …`-Zeile oder Frontmatter), Pfad, Feature (falls), Plan-vorhanden-Indikator (✓ wenn `.plan.md` existiert).
+3. Sortierung: nach ID aufsteigend.
+
+### `vc-task-start <id> [--branch|--worktree]`
+
+**Funktion:**
+1. Task-Datei zur ID finden.
+2. Ohne Flag: `git switch work` (Branch `work` von `main` erstellen falls noch nicht da).
+3. Mit `--branch`: `git switch -c task/<id>-<slug>` (oder `git switch` falls schon existiert), abgezweigt von `work`.
+4. Mit `--worktree`: `git worktree add ../<reponame>-worktrees/task/<id>-<slug> task/<id>-<slug>` (Branch wird mit angelegt).
+5. Kopier-fertige nächste Schritte ausgeben (z.B. `cd ...`, `/task-execute <id>`).
+
+### `vc-task-finish <id>`
+
+**Funktion:**
+1. Task-Datei und `.plan.md` zur ID finden.
+2. Prüfen: alles committet? (`git status --porcelain`); sonst Abbruch.
+3. `mv` Task-Datei + `.plan.md` in die `done/`-Schwester des Quell-Ordners (sowohl bei Solo `docs/tasks/done/` als auch bei Feature `docs/features/<name>/tasks/done/`).
+4. Commit `#<id>: archive task` (oder ähnlich) auf aktuellem Branch.
+5. **Kein** automatischer Merge nach main — User macht das selbst, wenn `work` reif ist.
+
+### `vc-feature-new "<name>"`
+
+**Funktion:**
+1. Slug aus Name (analog vc-task-new).
+2. `docs/features/<slug>/` anlegen mit `tasks/` und `tasks/done/`.
+3. `README.md` aus Template kopieren, Platzhalter ersetzen.
+4. Pfad ausgeben.
+
+---
+
+## Template-Spezifikationen
+
+### `templates/task.md`
+
+```markdown
+# {{title}}
+
+**ID:** #{{id}}
+**Angelegt:** {{date}}
+
+## Ziel
+
+<Was soll erreicht werden? 2–4 Sätze.>
+
+## Kontext / Hintergrund
+
+<Optional: warum, woraus folgt das, was sind die Randbedingungen?>
+
+## Akzeptanzkriterien
+
+- [ ] …
+- [ ] …
+```
+
+### `templates/feature-README.md`
+
+```markdown
+# Feature: {{name}}
+
+**Angelegt:** {{date}}
+
+## Ziel
+
+<Was soll das Feature erreichen?>
+
+## Hintergrund / Motivation
+
+<Optional>
+
+## Tasks
+
+(automatisch via `vc-task-list` einsehbar — keine manuelle Liste pflegen)
+```
+
+### `templates/handoff.md`
+
+Vorlage, die `/task-plan` für den `## Handoff`-Abschnitt nutzt. Repo-spezifische Anpassungen möglich via `handoff.local.md`.
+
+```markdown
+## Handoff
+
+**Modell:** {{model}}
+**Effort:** {{effort}}
+**Grund:** {{rationale}}
+**Branch-Empfehlung:** {{branch_recommendation}}
+
+**Session starten:**
+
+```
+{{claude_command}}
+```
+
+> `{{claude_command}}` ist die vollständige Kommandozeile, vom Plan-Agent komponiert aus den oben gewählten Werten — z.B. `claude --model sonnet-4.6 --effort medium`. Modell *und* Effort müssen immer enthalten sein.
+
+(dann in der neuen Session): `/task-execute {{id}}`
+
+**Prompt für Execute-Session:**
+
+> Du sollst Task #{{id}} umsetzen. Lies `{{task_path}}` (Ziel) und `{{plan_path}}` (Plan). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: {{verification_command}}. Commit nach jedem logischen Schritt mit `/commit`. Wenn du auf Unklarheiten stößt, halte an und frag den User.
+> 
+> {{task_specific_hints}}
+```
+
+---
+
+## Sync-Mechanik
+
+### `install.sh` (im Master-Repo)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+# Wird im Zielprojekt-Root aufgerufen: ~/develop/verdant-gl/install.sh
+
+SRC="$(cd "$(dirname "$0")" && pwd)"
+DEST="$(pwd)"
+
+if [[ ! -d "$DEST/.git" ]]; then
+  echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
+  exit 1
+fi
+
+mkdir -p "$DEST/.claude/commands" "$DEST/.claude/scripts" "$DEST/.claude/templates"
+
+rsync -av --delete \
+  --exclude '*.local.md' \
+  --exclude 'settings.local.json' \
+  "$SRC/.claude/commands/" "$DEST/.claude/commands/"
+
+rsync -av --delete \
+  "$SRC/.claude/scripts/" "$DEST/.claude/scripts/"
+
+rsync -av \
+  --exclude '*.local.md' \
+  "$SRC/templates/" "$DEST/.claude/templates/"
+
+chmod +x "$DEST/.claude/scripts/"vc-*
+
+echo "verdant-gl synced. Optional: PATH=\$PATH:./.claude/scripts hinzufügen."
+```
+
+Manueller Aufruf:
+```bash
+cd ~/projekte/echtes-projekt
+~/develop/verdant-gl/install.sh
+```
+
+`docs/tasks/` und `docs/features/` werden vom Sync **nicht** angefasst — die sind Projekt-Inhalt.
+
+---
+
+## Bewusst weggelassen
+
+- API-Aufrufe gegen Tracker (`gh`, `glab` o.ä.) — alles lokal
+- Sub-Issues / Feature-Hierarchie via API — nur Ordner-Konvention
+- Status-Labels / Frontmatter — Ordner-Bewegung als einziger State
+- Triage-Trichter (`/idea`, `/task-clarify`)
+- Feature-Skills (`/feature-new`, `/feature-plan`, `/feature-close`, `/feature-next`)
+- `/task-next` als Skill — reines `vc-task-list` reicht
+- `/gh-setup` — kein Tracker-Setup nötig
+- `/rebase-main` — Working-Branch braucht keine Rebase-Mechanik
+- `/worktree-cleanup` — Worktrees sind opt-in, Cleanup von Hand
+- `/intellij`, `/claude-here` — IDE-Integration weg
+- Priority-/Komponente-/Art-Label
+- Subtree-Einbindung, Issue-Templates, GitHub-Actions-Files
+- Dashboard-Anbindung
+- Multi-Plattform (nur macOS — `rsync`, `chmod`, etc. dürfen macOS-spezifisch sein)
+- Co-Authored-By / Claude-Hinweis in Commits
+
+---
+
+## Implementierungs-Reihenfolge (Vorschlag)
+
+**Aufgeteilt auf zwei Sessions** (siehe Handoff unten):
+
+**Session 1 — Bash & Templates:**
+1. **Master-Repo anlegen** (`~/develop/verdant-gl/`, `git init`, `.gitignore`).
+2. **Bash-Scripts schreiben** (zuerst `vc-task-new` und `vc-task-list` — testbar gegen ein Beispiel-Projekt, das nebenher aufgesetzt wird).
+3. **Templates schreiben** (`task.md`, `feature-README.md`, `handoff.md`).
+4. **`install.sh` schreiben** und gegen ein leeres Test-Projekt durchspielen.
+5. **`vc-task-start`, `vc-task-finish`, `vc-feature-new` schreiben** — git-Mechanik testen.
+6. **Stand committen** und Session abschließen.
+
+**Session 2 — Skills + End-to-End:**
+
+7. **Skills schreiben:** `/commit` (einfachster), dann `/docs-update`, dann `/task-plan` (komplexester), dann `/task-execute` (dünner Wrapper).
+8. **End-to-End-Durchlauf:** in einem echten Test-Projekt: `vc-task-new` → `/task-plan` → neue Session → `/task-execute` → `/commit` → `vc-task-finish`.
+9. **README.md** im Master-Repo schreiben — kurz: was es ist, wie man's installiert, kompletter Workflow-Durchlauf.
+
+---
+
+## Handoff — zwei Sessions
+
+Die Implementierung wird auf **zwei Sessions** verteilt. Natürlicher Bruch nach Bash/Templates: die Scripts sind dann isoliert testbar, bevor sich die Skills darauf beziehen. Modell-Wechsel zahlt sich ebenfalls aus — Mechanik mit Sonnet, Skill-Prompts mit Opus.
+
+---
+
+### Session 1 — Bash-Scripts, Templates, Installer
+
+**Modell:** Sonnet 4.6
+**Effort:** medium
+**Grund:** Mechanisches Schreiben nach klarer Spec. Bash-Scripts brauchen Sorgfalt bei Edge-Cases (Pfade mit Spaces, fehlende Verzeichnisse, ID-Parsing) — wenn du dort an Grenzen stößt, punktuell mit `/model opus-4.7` hochschalten. Keine Architektur-Fragen offen.
+
+**Session starten:**
+
+```
+claude --model sonnet-4.6 --effort medium
+```
+
+**Prompt für Session 1:** liegt copy-paste-fertig in [`verdant-gl-session1-prompt.md`](./verdant-gl-session1-prompt.md) (selbes Verzeichnis).
+
+**Vor Session-Ende:**
+- Stand committen
+- Übergabe-Notiz (was lief, was nicht) speichern — z.B. ans Ende der Spec-Datei anhängen oder als eigene Datei `~/develop/verdant-gl/SESSION1-NOTES.md`
+- Session schließen
+
+---
+
+### Session 2 — Skills, End-to-End-Test, README
+
+**Modell:** Opus 4.7
+**Effort:** medium
+**Grund:** Skill-Prompts (besonders `/task-plan` mit Plan-Agent-Briefing und `/task-execute` mit Handoff-Extraktion) profitieren von Sprach- und Struktur-Qualität. Beim End-to-End-Test deckst du Design-Lücken auf, die Urteilskraft brauchen.
+
+**Session starten:**
+
+```
+claude --model opus-4.7 --effort medium
+```
+
+**Prompt für Session 2:** liegt copy-paste-fertig in [`verdant-gl-session2-prompt.md`](./verdant-gl-session2-prompt.md) (selbes Verzeichnis).

@@ -1,8 +1,8 @@
 # verdant-gl
 
-Leichtgewichtiger Claude-Code-Workflow für **lokale, private
-GitLab-Projekte** (macOS, Solo-Nutzung). Tasks und Pläne als Markdown
-im Repo, kein Tracker, keine MRs, Working-Branch-Modell.
+Leichtgewichtiger Claude-Code-Workflow für **lokale Projekte ohne
+externen Tracker** (macOS, Solo-Nutzung). Tasks und Pläne als Markdown
+im Repo, keine MRs, Working-Branch-Modell.
 
 Inspiriert von [`verdant-cc`](../verdant-cc), aber bewusst reduziert:
 **4 Skills + 5 Bash-Scripts**, keine GitHub-API-Aufrufe.
@@ -140,12 +140,11 @@ Model-IDs verwendet:
 ## Design-Spec
 
 Vollständige Designentscheidungen, Begründungen und bewusst Weggelassenes
-in [`verdant-gl-design.md`](../claude-code-workshop/verdant-cc/docs/plans/verdant-gl-design.md)
-(im Schwester-Repo).
+in [`docs/design.md`](./docs/design.md).
 
 ## Konventionen
 
 - **Commits:** englisch, Imperativ, Prefix `#<id>:`. Kein
   `Co-Authored-By`-Footer, kein Claude-Hinweis.
 - **Plattform:** macOS-only. `rsync`, `chmod`, `find -E`, Bash 3.2.
-- **Offline-fähig:** keine API-Aufrufe an GitLab/GitHub.
+- **Offline-fähig:** keine API-Aufrufe gegen externe Tracker.
