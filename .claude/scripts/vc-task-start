@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: vc-task-start <id> [--branch|--worktree]" >&2
+  exit 1
+}
+
+[[ $# -lt 1 ]] && usage
+
+RAW_ID="$1"
+shift
+
+MODE="work"  # default
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --branch)   MODE="branch"; shift ;;
+    --worktree) MODE="worktree"; shift ;;
+    *) echo "Fehler: unbekanntes Argument: $1" >&2; usage ;;
+  esac
+done
+
+# ID normalisieren: auf 4 Stellen zero-padded (10# erzwingt Dezimal-Interpretation)
+ID="$(printf "%04d" "$((10#$RAW_ID))")" 2>/dev/null || {
+  echo "Fehler: '$RAW_ID' ist keine gültige Zahl." >&2
+  exit 1
+}
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
+  exit 1
+}
+
+# Task-Datei finden
+TASK_FILE=""
+while IFS= read -r -d '' f; do
+  TASK_FILE="$f"
+  break
+done < <(find "$REPO_ROOT/docs" -name "${ID}-*.md" -not -name "*.plan.md" -not -path "*/done/*" -print0 2>/dev/null)
+
+if [[ -z "$TASK_FILE" ]]; then
+  echo "Fehler: keine Task-Datei für ID $ID gefunden." >&2
+  exit 1
+fi
+
+TASK_BASENAME="$(basename "$TASK_FILE" .md)"
+SLUG="${TASK_BASENAME#${ID}-}"
+BRANCH_NAME="task/${ID}-${SLUG}"
+REPO_NAME="$(basename "$REPO_ROOT")"
+
+case "$MODE" in
+  work)
+    # Working-Branch `work` sicherstellen
+    if git show-ref --verify --quiet "refs/heads/work"; then
+      git switch work
+    else
+      git switch -c work
+      echo "Branch 'work' neu angelegt."
+    fi
+    echo ""
+    echo "Bereit auf Branch 'work'."
+    echo "Nächster Schritt: /task-execute $ID"
+    ;;
+
+  branch)
+    # Per-Task-Branch, abgezweigt von work (work muss existieren)
+    if ! git show-ref --verify --quiet "refs/heads/work"; then
+      git switch -c work
+      echo "Branch 'work' neu angelegt."
+    fi
+    if git show-ref --verify --quiet "refs/heads/$BRANCH_NAME"; then
+      git switch "$BRANCH_NAME"
+      echo "Zu existierendem Branch '$BRANCH_NAME' gewechselt."
+    else
+      git switch -c "$BRANCH_NAME" work
+      echo "Branch '$BRANCH_NAME' von 'work' angelegt."
+    fi
+    echo ""
+    echo "Nächster Schritt: /task-execute $ID"
+    ;;
+
+  worktree)
+    WORKTREE_PATH="$HOME/develop/${REPO_NAME}-worktrees/${BRANCH_NAME}"
+    if git worktree list | grep -q "$WORKTREE_PATH"; then
+      echo "Worktree bereits vorhanden: $WORKTREE_PATH"
+    else
+      mkdir -p "$(dirname "$WORKTREE_PATH")"
+      if git show-ref --verify --quiet "refs/heads/$BRANCH_NAME"; then
+        git worktree add "$WORKTREE_PATH" "$BRANCH_NAME"
+      else
+        git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH" work 2>/dev/null || \
+          git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH" main
+      fi
+      echo "Worktree angelegt: $WORKTREE_PATH"
+    fi
+    echo ""
+    echo "Nächste Schritte:"
+    echo "  cd $WORKTREE_PATH"
+    echo "  /task-execute $ID"
+    ;;
+esac

@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
+  exit 1
+}
+
+DOCS_DIR="$REPO_ROOT/docs"
+
+if [[ ! -d "$DOCS_DIR" ]]; then
+  echo "(keine Tasks vorhanden — docs/ existiert noch nicht)"
+  exit 0
+fi
+
+# Temporäre Datei für sortierte Ausgabe
+TMP_LIST="$(mktemp)"
+trap 'rm -f "$TMP_LIST"' EXIT
+
+# Tasks-Verzeichnisse durchsuchen
+search_dirs=()
+[[ -d "$DOCS_DIR/tasks" ]] && search_dirs+=("$DOCS_DIR/tasks")
+if [[ -d "$DOCS_DIR/features" ]]; then
+  while IFS= read -r -d '' feature_tasks_dir; do
+    search_dirs+=("$feature_tasks_dir")
+  done < <(find "$DOCS_DIR/features" -maxdepth 2 -name "tasks" -type d -print0 2>/dev/null)
+fi
+
+if [[ ${#search_dirs[@]} -eq 0 ]]; then
+  echo "(keine offenen Tasks)"
+  exit 0
+fi
+
+# Alle Task-Dateien einsammeln
+found=0
+for dir in "${search_dirs[@]}"; do
+  while IFS= read -r -d '' file; do
+    filename="$(basename "$file")"
+    [[ "$filename" =~ ^([0-9]{4})- ]] || continue
+
+    id="${BASH_REMATCH[1]}"
+
+    # Titel aus erster # … Zeile
+    title=""
+    while IFS= read -r line; do
+      if [[ "$line" =~ ^#[[:space:]]+(.+)$ ]]; then
+        title="${BASH_REMATCH[1]}"
+        break
+      fi
+    done < "$file"
+    [[ -z "$title" ]] && title="(kein Titel)"
+
+    # Plan-Indikator
+    plan_file="${file%.md}.plan.md"
+    plan_indicator=" "
+    [[ -f "$plan_file" ]] && plan_indicator="P"
+
+    # Feature-Name
+    feature=""
+    rel_path="${file#$DOCS_DIR/}"
+    if [[ "$rel_path" =~ ^features/([^/]+)/tasks/ ]]; then
+      feature="${BASH_REMATCH[1]}"
+    fi
+
+    display_path="${file#$REPO_ROOT/}"
+    [[ ${#title} -gt 40 ]] && title="${title:0:37}..."
+
+    # In TMP-Datei schreiben (Tab-getrennt für spätere Sortierung)
+    printf "%s\t%s\t%s\t%s\t%s\n" "$id" "$plan_indicator" "$title" "$feature" "$display_path" >> "$TMP_LIST"
+    found=1
+  done < <(find "$dir" -maxdepth 1 -name "*.md" -not -name "*.plan.md" -print0 2>/dev/null)
+done
+
+if [[ $found -eq 0 ]]; then
+  echo "(keine offenen Tasks)"
+  exit 0
+fi
+
+printf "%-6s  %-4s  %-40s  %-20s  %s\n" "ID" "Plan" "Titel" "Feature" "Pfad"
+printf "%-6s  %-4s  %-40s  %-20s  %s\n" "------" "----" "----------------------------------------" "--------------------" "----"
+
+sort "$TMP_LIST" | while IFS=$'\t' read -r id plan_indicator title feature display_path; do
+  printf "#%-5s  %-4s  %-40s  %-20s  %s\n" "$id" "$plan_indicator" "$title" "$feature" "$display_path"
+done

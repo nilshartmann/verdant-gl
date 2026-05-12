@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: vc-feature-new \"<name>\"" >&2
+  exit 1
+}
+
+[[ $# -lt 1 ]] && usage
+
+NAME="$1"
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
+  exit 1
+}
+
+# Slug aus Name
+make_slug() {
+  echo "$1" \
+    | tr '[:upper:]' '[:lower:]' \
+    | sed 's/[^a-z0-9]/-/g' \
+    | sed 's/-\{2,\}/-/g' \
+    | sed 's/^-//;s/-$//'
+}
+
+SLUG="$(make_slug "$NAME")"
+DATE="$(date +%Y-%m-%d)"
+FEATURE_DIR="$REPO_ROOT/docs/features/$SLUG"
+
+if [[ -d "$FEATURE_DIR" ]]; then
+  echo "Fehler: Feature-Verzeichnis '$FEATURE_DIR' existiert bereits." >&2
+  exit 1
+fi
+
+mkdir -p "$FEATURE_DIR/tasks/done"
+
+# Template ermitteln
+TEMPLATE_DIR="$REPO_ROOT/.claude/templates"
+TEMPLATE=""
+if [[ -f "$TEMPLATE_DIR/feature-README.local.md" ]]; then
+  TEMPLATE="$TEMPLATE_DIR/feature-README.local.md"
+elif [[ -f "$TEMPLATE_DIR/feature-README.md" ]]; then
+  TEMPLATE="$TEMPLATE_DIR/feature-README.md"
+else
+  echo "Fehler: Template nicht gefunden ($TEMPLATE_DIR/feature-README.md)." >&2
+  exit 1
+fi
+
+sed \
+  -e "s/{{name}}/$NAME/g" \
+  -e "s/{{slug}}/$SLUG/g" \
+  -e "s/{{date}}/$DATE/g" \
+  "$TEMPLATE" > "$FEATURE_DIR/README.md"
+
+echo "$FEATURE_DIR"

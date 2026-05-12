@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: vc-task-finish <id>" >&2
+  exit 1
+}
+
+[[ $# -lt 1 ]] && usage
+
+RAW_ID="$1"
+
+# ID normalisieren
+ID="$(printf "%04d" "$((10#$RAW_ID))")" 2>/dev/null || {
+  echo "Fehler: '$RAW_ID' ist keine gültige Zahl." >&2
+  exit 1
+}
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
+  exit 1
+}
+
+# Uncommittete Änderungen prüfen (untracked Dateien ignorieren — nur staged/modified relevant)
+if git -C "$REPO_ROOT" status --porcelain | grep -qv "^??"; then
+  echo "Fehler: es gibt uncommittete Änderungen. Bitte zuerst committen." >&2
+  git -C "$REPO_ROOT" status --short | grep -v "^??" >&2
+  exit 1
+fi
+
+# Task-Datei finden
+TASK_FILE=""
+while IFS= read -r -d '' f; do
+  TASK_FILE="$f"
+  break
+done < <(find "$REPO_ROOT/docs" -name "${ID}-*.md" -not -name "*.plan.md" -not -path "*/done/*" -print0 2>/dev/null)
+
+if [[ -z "$TASK_FILE" ]]; then
+  echo "Fehler: keine offene Task-Datei für ID $ID gefunden." >&2
+  exit 1
+fi
+
+TASK_DIR="$(dirname "$TASK_FILE")"
+DONE_DIR="$TASK_DIR/done"
+TASK_BASENAME="$(basename "$TASK_FILE")"
+PLAN_FILE="${TASK_FILE%.md}.plan.md"
+
+# done/-Verzeichnis sicherstellen
+mkdir -p "$DONE_DIR"
+
+# Task-Datei verschieben
+mv "$TASK_FILE" "$DONE_DIR/$TASK_BASENAME"
+echo "Verschoben: $TASK_FILE → $DONE_DIR/$TASK_BASENAME"
+
+# Plan-Datei verschieben, falls vorhanden
+if [[ -f "$PLAN_FILE" ]]; then
+  PLAN_BASENAME="$(basename "$PLAN_FILE")"
+  mv "$PLAN_FILE" "$DONE_DIR/$PLAN_BASENAME"
+  echo "Verschoben: $PLAN_FILE → $DONE_DIR/$PLAN_BASENAME"
+fi
+
+# Commit (ID ohne führende Nullen)
+ID_NUM="$((10#$ID))"
+git -C "$REPO_ROOT" add "$DONE_DIR/" "$TASK_DIR/" 2>/dev/null || true
+git -C "$REPO_ROOT" commit -m "#${ID_NUM}: archive task"
+
+echo ""
+echo "Task #$ID archiviert."
+echo "Hinweis: Merge nach main machst du selbst, wenn 'work' reif ist."

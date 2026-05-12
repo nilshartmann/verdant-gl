@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: vc-task-new \"<titel>\" [--feature <name>]" >&2
+  exit 1
+}
+
+if [[ $# -lt 1 ]]; then
+  usage
+fi
+
+TITLE="$1"
+shift
+
+FEATURE_NAME=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --feature)
+      [[ $# -lt 2 ]] && { echo "Fehler: --feature erwartet einen Namen." >&2; exit 1; }
+      FEATURE_NAME="$2"
+      shift 2
+      ;;
+    *)
+      echo "Fehler: unbekanntes Argument: $1" >&2
+      usage
+      ;;
+  esac
+done
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
+  exit 1
+}
+
+# Nächste freie ID: höchste vorhandene ID + 1
+next_id() {
+  local max=0
+  local id
+  while IFS= read -r -d '' file; do
+    filename="$(basename "$file")"
+    if [[ "$filename" =~ ^([0-9]{4})- ]]; then
+      id="$((10#${BASH_REMATCH[1]}))"
+      if (( id > max )); then
+        max=$id
+      fi
+    fi
+  done < <(find "$REPO_ROOT/docs" -name "*.md" -not -name "*.plan.md" -print0 2>/dev/null)
+  printf "%04d" $(( max + 1 ))
+}
+
+# Slug aus Titel: lowercase, Sonderzeichen → -, Mehrfach-- zusammenziehen
+make_slug() {
+  local title="$1"
+  echo "$title" \
+    | tr '[:upper:]' '[:lower:]' \
+    | sed 's/[^a-z0-9]/-/g' \
+    | sed 's/-\{2,\}/-/g' \
+    | sed 's/^-//;s/-$//'
+}
+
+ID="$(next_id)"
+SLUG="$(make_slug "$TITLE")"
+DATE="$(date +%Y-%m-%d)"
+
+# Ziel-Verzeichnis bestimmen
+if [[ -n "$FEATURE_NAME" ]]; then
+  FEATURE_SLUG="$(make_slug "$FEATURE_NAME")"
+  TASK_DIR="$REPO_ROOT/docs/features/$FEATURE_SLUG/tasks"
+  if [[ ! -d "$TASK_DIR" ]]; then
+    echo "Fehler: Feature-Verzeichnis '$TASK_DIR' existiert nicht." >&2
+    echo "Hinweis: Zuerst 'vc-feature-new \"$FEATURE_NAME\"' aufrufen." >&2
+    exit 1
+  fi
+else
+  TASK_DIR="$REPO_ROOT/docs/tasks"
+  mkdir -p "$TASK_DIR"
+fi
+
+# Template ermitteln (local override hat Vorrang)
+TEMPLATE_DIR="$REPO_ROOT/.claude/templates"
+TEMPLATE=""
+if [[ -f "$TEMPLATE_DIR/task.local.md" ]]; then
+  TEMPLATE="$TEMPLATE_DIR/task.local.md"
+elif [[ -f "$TEMPLATE_DIR/task.md" ]]; then
+  TEMPLATE="$TEMPLATE_DIR/task.md"
+else
+  echo "Fehler: Template nicht gefunden ($TEMPLATE_DIR/task.md)." >&2
+  exit 1
+fi
+
+DEST="$TASK_DIR/$ID-$SLUG.md"
+
+sed \
+  -e "s/{{id}}/$ID/g" \
+  -e "s/{{slug}}/$SLUG/g" \
+  -e "s/{{title}}/$TITLE/g" \
+  -e "s/{{date}}/$DATE/g" \
+  "$TEMPLATE" > "$DEST"
+
+echo "$DEST"

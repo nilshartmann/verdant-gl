@@ -1,0 +1,22 @@
+## Handoff
+
+**Modell:** {{model}}
+**Effort:** {{effort}}
+**Grund:** {{rationale}}
+**Branch-Empfehlung:** {{branch_recommendation}}
+
+**Session starten:**
+
+```
+{{claude_command}}
+```
+
+> `{{claude_command}}` ist die vollständige Kommandozeile, vom Plan-Agent komponiert aus den oben gewählten Werten — z.B. `claude --model sonnet-4.6 --effort medium`. Modell *und* Effort müssen immer enthalten sein.
+
+(dann in der neuen Session): `/task-execute {{id}}`
+
+**Prompt für Execute-Session:**
+
+> Du sollst Task #{{id}} umsetzen. Lies `{{task_path}}` (Ziel) und `{{plan_path}}` (Plan). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: {{verification_command}}. Commit nach jedem logischen Schritt mit `/commit`. Wenn du auf Unklarheiten stößt, halte an und frag den User.
+>
+> {{task_specific_hints}}
