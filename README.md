@@ -4,15 +4,13 @@ Leichtgewichtiger Claude-Code-Workflow für **lokale Projekte ohne
 externen Tracker** (macOS, Solo-Nutzung). Tasks und Pläne als Markdown
 im Repo, keine MRs, Working-Branch-Modell.
 
-Inspiriert von [`verdant-cc`](../verdant-cc), aber bewusst reduziert:
-**4 Skills + 5 Bash-Scripts**, keine GitHub-API-Aufrufe.
-
 ## Zentrale Idee — Plan vs. Ausführung
 
-Pro Task gibt es zwei Dateien: `<id>-<slug>.md` (Ziel) und
-`<id>-<slug>.plan.md` (Plan). Die zwei Phasen laufen typischerweise in
-**zwei Claude-Sessions** — Plan-Session mit Opus, Execute-Session mit
-dem vom Plan-Agenten empfohlenen Modell.
+Pro Task gibt es zwei Dateien: `<id>-<slug>.md` enthält das Ziel und
+die Akzeptanzkriterien; `<id>-<slug>.plan.md` enthält den konkreten
+Implementierungsplan. Diese Trennung spiegelt zwei Phasen wider, die
+typischerweise in **zwei Claude-Sessions** ablaufen — Plan-Session mit
+Opus, Execute-Session mit dem vom Plan-Agenten empfohlenen Modell.
 
 ## Installation
 
@@ -55,35 +53,66 @@ projekt/
 
 ## Workflow — ein kompletter Durchlauf
 
+### Schritt 1 — Task anlegen
+
+Neuen Task mit Titel anlegen, optional unter einem Feature-Ordner.
+
 ```bash
-# 1. Task anlegen (optional unter einem Feature)
 .verdant-gl/scripts/vc-task-new "Watering-Endpoint hinzufügen"
 # → docs/tasks/0042-watering-endpoint-hinzufuegen.md
+```
 
-# 2. Task-Body ausfüllen (Ziel, Akzeptanzkriterien) — von Hand.
+### Schritt 2 — Task beschreiben
 
-# 3. Plan-Session (typisch: Opus)
+Task-Body von Hand ausfüllen: Ziel und Akzeptanzkriterien.
+
+### Schritt 3 — Plan-Session
+
+Claude (typisch Opus) erstellt den Implementierungsplan. Der
+Plan-Agent schreibt `docs/tasks/0042-…plan.md` mit `## Plan` und
+`## Handoff`. Im Handoff steht das empfohlene Modell für die
+Execute-Session.
+
+```bash
 claude --model claude-opus-4-7 --effort medium
 > /task-plan 42
-# Plan-Agent schreibt docs/tasks/0042-…plan.md mit `## Plan`
-# und `## Handoff`. Im Handoff steht das empfohlene Modell und
-# der claude-Kommandozeilen-Aufruf für die Execute-Session.
+```
 
-# 4. Execute-Session in neuer Claude-Instanz, gemäß Handoff
+### Schritt 4 — Execute-Session
+
+In einer neuen Claude-Instanz, gemäß Handoff-Empfehlung. Der Skill
+ruft `vc-task-start` mit der passenden Branch-Option und arbeitet
+die Schritte aus `## Plan` ab.
+
+```bash
 claude --model claude-sonnet-4-6 --effort medium
 > /task-execute 42
-# Skill ruft vc-task-start mit passender Branch-Option,
-# arbeitet die Schritte aus `## Plan` ab.
+```
 
-# 5. Committen
+### Schritt 5 — Committen
+
+Erstellt einen Commit mit dem Prefix `#<id>:`.
+
+```bash
 > /commit
 # → "#42: Add watering endpoint"
+```
 
-# 6. (Optional) Doku-Drift prüfen
+### Schritt 6 — Doku-Drift prüfen (optional)
+
+Erkennt Abweichungen zwischen Dokumentation und den Branch-Änderungen
+und schlägt konkrete Edits vor.
+
+```bash
 > /docs-update
+```
 
-# 7. Task abschließen — verschiebt .md + .plan.md nach done/,
-#    macht Archiv-Commit. Kein automatischer Merge nach main.
+### Schritt 7 — Task abschließen
+
+Verschiebt `.md` + `.plan.md` nach `done/` und macht einen
+Archiv-Commit. Kein automatischer Merge nach main.
+
+```bash
 .verdant-gl/scripts/vc-task-finish 42
 ```
 
@@ -110,14 +139,20 @@ claude --model claude-sonnet-4-6 --effort medium
 
 ### Templates (`.verdant-gl/templates/`)
 
+`task.md` ist die Vorlage für neue Task-Dateien — `vc-task-new` füllt
+sie aus. `feature-README.md` wird von `vc-feature-new` beim Anlegen
+eines Feature-Ordners verwendet. `handoff.md` definiert die Struktur
+des `## Handoff`-Abschnitts im Plan, den der Plan-Agent schreibt.
+
+Jedes Template kann projektspezifisch angepasst werden: Eine
+`*.local.md`-Datei (z.B. `task.local.md`) im selben Verzeichnis wird
+beim `install.sh`-Sync **nicht** überschrieben.
+
 | Template | Override |
 |---|---|
 | `task.md` | `task.local.md` |
 | `feature-README.md` | `feature-README.local.md` |
 | `handoff.md` | `handoff.local.md` |
-
-`*.local.md` werden vom Sync **nicht** überschrieben — Anpassbarkeit
-pro Projekt ohne Master-Edits.
 
 ## Branch-Modelle
 
@@ -128,20 +163,6 @@ Per Default `work` (Working-Branch). Pro Task isolierbar:
 
 Der Plan-Agent empfiehlt das passende Modell im `## Handoff`-Abschnitt;
 `/task-execute` reicht es automatisch an `vc-task-start` weiter.
-
-## Modell-IDs
-
-In den Handoff-Blöcken und `claude`-Aufrufen werden immer die vollen
-Model-IDs verwendet:
-
-- `claude-opus-4-7`
-- `claude-sonnet-4-6`
-- `claude-haiku-4-5`
-
-## Design-Spec
-
-Vollständige Designentscheidungen, Begründungen und bewusst Weggelassenes
-in [`docs/design.md`](./docs/design.md).
 
 ## Konventionen
 

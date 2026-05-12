@@ -14,6 +14,11 @@ End-to-End-Test gegen ein separates Test-Repo (z.B. `~/develop/verdant-gl-test/`
 
 Wenn du Bash änderst: `bash -n script` für Syntax, dann manuell ausführen. Keine Test-Suite — es gibt keine.
 
+## Modell-IDs
+
+In Handoff-Blöcken und `claude`-Aufrufen immer die vollen IDs verwenden:
+`claude-opus-4-7`, `claude-sonnet-4-6`, `claude-haiku-4-5`.
+
 ## Konventionen
 
 - **Plattform:** macOS-only. `rsync`, BSD-`find`, Bash 3.2 sind ok; GNU-Tools nicht voraussetzen.
