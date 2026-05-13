@@ -45,6 +45,15 @@ DONE_DIR="$TASK_DIR/done"
 TASK_BASENAME="$(basename "$TASK_FILE")"
 PLAN_FILE="${TASK_FILE%.md}.plan.md"
 
+# Extern-Refs aus Task-File extrahieren (Jira-Format PREFIX-NUMBER)
+EXTERN_LINE="$(grep -m1 '^\*\*Extern:\*\*' "$TASK_FILE" || true)"
+EXTERN_REFS=()
+if [[ -n "$EXTERN_LINE" ]]; then
+  while read -r ref; do
+    [[ -n "$ref" ]] && EXTERN_REFS+=("$ref")
+  done < <(echo "$EXTERN_LINE" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+' || true)
+fi
+
 # done/-Verzeichnis sicherstellen
 mkdir -p "$DONE_DIR"
 
@@ -62,7 +71,25 @@ fi
 # Commit (ID ohne führende Nullen)
 ID_NUM="$((10#$ID))"
 git -C "$REPO_ROOT" add "$DONE_DIR/" "$TASK_DIR/" 2>/dev/null || true
-git -C "$REPO_ROOT" commit -m "#${ID_NUM}: archive task"
+
+# Subject zusammenbauen: <EXTERN>: archive task (#<id>) oder archive task (#<id>)
+if [[ ${#EXTERN_REFS[@]} -gt 0 ]]; then
+  SUBJECT="${EXTERN_REFS[0]}: archive task (#${ID_NUM})"
+else
+  SUBJECT="archive task (#${ID_NUM})"
+fi
+
+# Bei mehreren Extern-Refs: Refs:-Trailer mit den restlichen
+if [[ ${#EXTERN_REFS[@]} -gt 1 ]]; then
+  REST=""
+  for ref in "${EXTERN_REFS[@]:1}"; do
+    [[ -n "$REST" ]] && REST="$REST, "
+    REST="$REST$ref"
+  done
+  git -C "$REPO_ROOT" commit -m "$SUBJECT" -m "Refs: $REST"
+else
+  git -C "$REPO_ROOT" commit -m "$SUBJECT"
+fi
 
 echo ""
 echo "Task #$ID archiviert."

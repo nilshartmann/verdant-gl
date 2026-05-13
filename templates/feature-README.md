@@ -1,5 +1,6 @@
 # Feature: {{name}}
 
+**Extern:**
 **Angelegt:** {{date}}
 
 ## Ziel

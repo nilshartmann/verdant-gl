@@ -158,11 +158,13 @@ claude --model claude-sonnet-4-6 --effort medium
 
 _Branch: `work` oder `task/0042-…` (je nach gewähltem Branch-Modell)_
 
-Erstellt einen Commit mit dem Prefix `#<id>:`.
+Erstellt einen Commit. Subject-Format: `<EXTERN>: <Subject> (#<id>)` wenn
+im Task ein Extern-Ref (Jira-ID) gepflegt ist, sonst `<Subject> (#<id>)`.
 
 ```bash
 > /commit
-# → "#42: Add watering endpoint"
+# mit Extern-Ref:  "ABC-123: Add watering endpoint (#42)"
+# ohne:            "Add watering endpoint (#42)"
 ```
 
 ### Schritt 6 — Doku-Drift prüfen (optional)
@@ -195,7 +197,7 @@ Archiv-Commit. Kein automatischer Merge nach main.
 |---|---|
 | `/task-plan <id>` | Plan-Agent erstellt Implementierungsplan, schreibt `<id>-<slug>.plan.md` |
 | `/task-execute <id>` | Lädt Plan, ruft `vc-task-start` mit empfohlener Branch-Option, arbeitet Schritte ab |
-| `/commit [<id>]` | Commit mit Prefix `#<id>: <Subject>` (englisch, Imperativ) |
+| `/commit [<id>]` | Commit `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)` (englisch, Imperativ) |
 | `/docs-update` | Erkennt Doku-Drift gegenüber Branch-Diff, schlägt konkrete Edits vor |
 
 ### Bash-Scripts (`.verdant-gl/scripts/`)
@@ -293,7 +295,11 @@ Worktree — beide Claude-Instanzen können parallel offen bleiben.
 
 ## Konventionen
 
-- **Commits:** englisch, Imperativ, Prefix `#<id>:`. Kein
+- **Commits:** englisch, Imperativ. Format `<EXTERN>: <Subject> (#<id>)`
+  bzw. `<Subject> (#<id>)`. Mehrere Extern-Refs → `Refs:`-Trailer. Kein
   `Co-Authored-By`-Footer, kein Claude-Hinweis.
+- **Extern-Refs:** optionales Feld `**Extern:**` im Task/Feature für
+  Jira-IDs (`PROJ-123`). Mehrere kommagetrennt. Wird automatisch in
+  Commits übernommen.
 - **Plattform:** macOS-only. `rsync`, `chmod`, `find -E`, Bash 3.2.
 - **Offline-fähig:** keine API-Aufrufe gegen externe Tracker.

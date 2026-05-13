@@ -45,7 +45,8 @@
 | Merge nach main | Manuell, kein Skript | Kein MR-Zwang, du entscheidest |
 | Skill-Anzahl | 4 Skills | `/task-plan`, `/task-execute`, `/commit`, `/docs-update` |
 | Mechanik | 5 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new` |
-| Commit-Sprache | Englisch, Imperativ, Prefix `#<id>:` | Konvention beibehalten |
+| Commit-Format | `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)`; Mehrfach-Refs als `Refs:`-Trailer | Externe Ref (Jira) prominent für Release-Planning, interne ID konsistent am Ende |
+| Extern-Tracker-Referenz | Optionales Feld `**Extern:**` im Task/Feature, Jira-Format `[A-Z][A-Z0-9]+-[0-9]+` | Brücke zu Jira ohne API-Call; bewusst freitext und nicht validiert |
 | Plattform | macOS-only | Vereinfachung |
 | Sync | `rsync` aus Master, manuell | Eine Quelle der Wahrheit |
 | Override-Mechanismus | `*.local.md` für Templates pro Projekt | Anpassbarkeit ohne Master-Edits |
@@ -176,16 +177,21 @@ claude --model sonnet-4.6 --effort medium
 
 ### `/commit`
 
-**Zweck:** Commit mit Task-ID-Prefix anlegen.
+**Zweck:** Commit mit Extern-Ref-Prefix und interner ID-Suffix anlegen.
 
 **Ablauf:**
 
 1. `git status`, `git diff` lesen.
 2. Aktuellen Branch lesen (`task/<id>-<slug>` oder Working-Branch — beim Working-Branch: aktuelle Task-ID erkennen, z.B. anhand des zuletzt geöffneten Plan-Files oder explizit per Argument).
-3. Subject formulieren: englisch, Imperativ, Prefix `#<id>: `.
-4. Sensitive Pfade ausschließen (`.env*`, `*credentials*`, `*.pem`, `*.key`, `*.p12`, `*.local.json`, `*.token`).
-5. Staged + Unstaged anzeigen, User bestätigen, dann committen.
-6. Kein `Co-Authored-By` / kein Claude-Hinweis (Konvention).
+3. Extern-Refs aus Task-File lesen (Zeile `**Extern:**`, Regex `[A-Z][A-Z0-9]+-[0-9]+`).
+4. Subject formulieren: englisch, Imperativ.
+   - Mit Extern-Ref: `<EXTERN>: <Subject> (#<id>)`
+   - Ohne: `<Subject> (#<id>)`
+   - Ohne Task-Kontext: `<Subject>`
+5. Bei mehreren Extern-Refs: erster ins Subject, restliche als `Refs:`-Trailer im Body.
+6. Sensitive Pfade ausschließen (`.env*`, `*credentials*`, `*.pem`, `*.key`, `*.p12`, `*.local.json`, `*.token`).
+7. Staged + Unstaged anzeigen, User bestätigen, dann committen.
+8. Kein `Co-Authored-By` / kein Claude-Hinweis (Konvention).
 
 ### `/docs-update`
 
@@ -232,7 +238,7 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 1. Task-Datei und `.plan.md` zur ID finden.
 2. Prüfen: alles committet? (`git status --porcelain`); sonst Abbruch.
 3. `mv` Task-Datei + `.plan.md` in die `done/`-Schwester des Quell-Ordners (sowohl bei Solo `docs/tasks/done/` als auch bei Feature `docs/features/<name>/tasks/done/`).
-4. Commit `#<id>: archive task` (oder ähnlich) auf aktuellem Branch.
+4. Commit `<EXTERN>: archive task (#<id>)` bzw. `archive task (#<id>)` (je nach Extern-Feld im Task) auf aktuellem Branch. Mehrere Extern-Refs → `Refs:`-Trailer.
 5. **Kein** automatischer Merge nach main — User macht das selbst, wenn `work` reif ist.
 
 ### `vc-feature-new "<name>"`
@@ -253,6 +259,7 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 # {{title}}
 
 **ID:** #{{id}}
+**Extern:**
 **Angelegt:** {{date}}
 
 ## Ziel
@@ -274,6 +281,7 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 ```markdown
 # Feature: {{name}}
 
+**Extern:**
 **Angelegt:** {{date}}
 
 ## Ziel

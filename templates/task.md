@@ -1,6 +1,7 @@
 # {{title}}
 
 **ID:** #{{id}}
+**Extern:**
 **Angelegt:** {{date}}
 
 ## Ziel

@@ -1,16 +1,21 @@
 ---
-description: "Commit mit Task-ID-Prefix anlegen (#<id>: <subject>)"
+description: "Commit mit Extern-Ref-Prefix und interner ID-Suffix anlegen"
 argument-hint: "[<task-id>]"
 ---
 
 # /commit
 
-Erstellt einen Single-Line-Commit. Subject-Format: `#<id>: <Subject>`,
-englisch, Imperativ. **Kein Body, kein `Co-Authored-By`-Footer, kein
-Claude-Hinweis.**
+Erstellt einen Single-Line-Commit (Body nur bei mehreren Extern-Refs).
+Englisch, Imperativ. **Kein `Co-Authored-By`-Footer, kein Claude-Hinweis.**
+
+**Subject-Format:**
+
+- Mit Extern-Ref: `<EXTERN>: <Subject> (#<id>)` — z.B. `ABC-123: Add watering endpoint (#42)`
+- Ohne Extern-Ref: `<Subject> (#<id>)` — z.B. `Add watering endpoint (#42)`
+- Ohne erkennbare Task-ID (z.B. auf `main`): `<Subject>` — kein Suffix.
 
 **Wo ausführen:** überall im Repo — Working-Branch `work`, Per-Task-Branch
-oder Worktree. Ohne Task-Kontext (z.B. auf `main`) Commit ohne Prefix.
+oder Worktree.
 
 ## Vorbedingung
 
@@ -32,10 +37,25 @@ Reihenfolge bis zur ersten gefundenen ID:
      (`Task #<id> erkannt — fortfahren? (j/n)`).
    - Bei mehreren offenen Plänen: User fragen
      (`Mehrere offene Tasks (#<a>, #<b>, …) — welche ID? `).
-   - Bei keinem Plan und keinem ID-Branch: Commit **ohne** Prefix.
+   - Bei keinem Plan und keinem ID-Branch: Commit **ohne** Prefix/Suffix.
 
 ID-Normalisierung für das Subject: führende Nullen entfernen
 (`$((10#$ID))` ergibt z.B. `42` aus `0042`).
+
+## Extern-Refs ermitteln
+
+Sobald eine Task-ID feststeht: zugehörige Task-Datei lesen
+(`docs/tasks/<id>-*.md` oder `docs/features/*/tasks/<id>-*.md`, ohne
+`done/`).
+
+In der Datei die Zeile `**Extern:** …` suchen und alle Matches des
+Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
+
+- **Kein Match** (Zeile fehlt, leer oder ungültig): nur interne ID
+  verwenden.
+- **Genau ein Match**: als Subject-Prefix verwenden.
+- **Mehrere Matches**: erster als Subject-Prefix, restliche
+  kommagetrennt im `Refs:`-Trailer im Body.
 
 ## Ablauf
 
@@ -63,15 +83,21 @@ ID-Normalisierung für das Subject: führende Nullen entfernen
 
 3. **Subject formulieren.**
 
-   - **Englisch, Imperativ, knapp** (ca. 50–60 Zeichen) aus
-     `git diff --staged` ableiten.
-   - Format: `#<id>: <Subject>` (mit erkannter ID) oder `<Subject>`
-     (ohne ID).
+   - **Englisch, Imperativ, knapp** aus `git diff --staged` ableiten.
+   - Subject inkl. Prefix/Suffix soll möglichst ≤ 72 Zeichen bleiben.
+     Falls länger: User um kürzere Variante bitten.
+   - Format nach Regeln oben zusammensetzen.
 
-4. **Bestätigen.** Geplanten Befehl zeigen:
+4. **Bestätigen.** Geplanten Befehl zeigen, z.B.:
 
    ```
-   git commit -m "#42: Add watering endpoint"
+   git commit -m "ABC-123: Add watering endpoint (#42)"
+   ```
+
+   Bei mehreren Extern-Refs mit Trailer:
+
+   ```
+   git commit -m "ABC-123: Add watering endpoint (#42)" -m "Refs: ABC-124, ABC-125"
    ```
 
    Fragen:
@@ -83,10 +109,6 @@ ID-Normalisierung für das Subject: führende Nullen entfernen
    - **n**: Abbruch ohne Commit.
 
 5. **Commit ausführen.**
-
-   ```bash
-   git commit -m "<Subject>"
-   ```
 
    - **Keine** Hook-Skips (`--no-verify`, `--no-gpg-sign`).
    - **Kein** `--amend`.
@@ -102,4 +124,4 @@ ID-Normalisierung für das Subject: führende Nullen entfernen
 - **Ein Commit pro Skill-Aufruf.** Mehrere logische Einheiten vorher
   selbst trennen (`git add -p` etc.) und `/commit` mehrfach aufrufen.
 - Auf Branches ohne `task/`-Schema und ohne erkennbaren offenen Plan:
-  Subject ohne Prefix — der Skill funktioniert dort.
+  Subject ohne Prefix/Suffix — der Skill funktioniert dort.

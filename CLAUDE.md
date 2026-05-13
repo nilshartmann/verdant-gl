@@ -22,7 +22,7 @@ In Handoff-Blöcken und `claude`-Aufrufen immer die vollen IDs verwenden:
 ## Konventionen
 
 - **Plattform:** macOS-only. `rsync`, BSD-`find`, Bash 3.2 sind ok; GNU-Tools nicht voraussetzen.
-- **Commits:** englisch, Imperativ, Prefix `#<id>:` wo Task vorhanden. Kein `Co-Authored-By`, kein Claude-Hinweis.
+- **Commits:** englisch, Imperativ. Subject-Format: `<EXTERN>: <Subject> (#<id>)` wenn Extern-Ref im Task gepflegt, sonst `<Subject> (#<id>)`. Mehrere Extern-Refs → erster im Subject, restliche als `Refs:`-Trailer. Kein `Co-Authored-By`, kein Claude-Hinweis.
 - **Bash-Style:** `#!/usr/bin/env bash`, `set -euo pipefail`, defensiv mit Pfaden (auch mit Spaces).
 - **Skill-Frontmatter:** wenn du einen Skill änderst, halte den `description`-Frontmatter aktuell — Claude-Listing zieht ihn.
 - **Keine API-Calls** gegen Tracker (`gh`, `glab`). Bewusst raus, siehe `docs/design.md`.
@@ -35,3 +35,11 @@ In Handoff-Blöcken und `claude`-Aufrufen immer die vollen IDs verwenden:
 - Kein Co-Authored-By in Commits oder Hinweise auf Claude in Dateien.
 
 Bei Unsicherheit: `docs/design.md` lesen oder fragen.
+
+## Verhalten in Claude Code Sessions
+
+**Constraints**
+- Bei Rückfragen: Freitext (kein AskUserQuestion), eine Frage pro Turn mit deiner
+  Empfehlung + Begründung.
+- Wenn eine Antwort von mir ebenfalls eine Frage enthält, beantworte die Frage und lass dir bestägigen, dass die Antwort ausreichend war. Erst dann weiter machen.
+- Wissenslücken: nachfragen, nicht annehmen. Was sich aus Code/Docs klären lässt → dort nachlesen statt fragen.
