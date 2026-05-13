@@ -209,12 +209,13 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 
 **Funktion:**
 1. Nächste freie ID finden: höchste vorhandene ID unter `docs/tasks/**/*.md` + 1, 4-stellig zero-padded.
-2. Slug aus Titel: lowercase, Sonderzeichen → `-`, Mehrfach-`-` zusammenziehen.
-3. Ziel-Verzeichnis:
+2. Extern-Refs aus Titel-Prefix extrahieren: matched `^<JIRA>(, <JIRA>)*:\s*` (Format `[A-Z][A-Z0-9]+-[0-9]+`). Refs landen ins `**Extern:**`-Feld, Prefix wird vom Titel gestrippt. Slug wird aus dem **vollen** Titel gebildet — Jira-ID bleibt so im Dateinamen erhalten.
+3. Slug aus Titel: lowercase, Sonderzeichen → `-`, Mehrfach-`-` zusammenziehen.
+4. Ziel-Verzeichnis:
    - Ohne `--feature`: `docs/tasks/`
    - Mit `--feature <name>`: `docs/features/<name>/tasks/` (Verzeichnis muss existieren, sonst Abbruch mit Hinweis auf `vc-feature-new`).
-4. Datei aus `.verdant-gl/templates/task.md` (oder `.local.md`-Override) anlegen, Platzhalter ersetzen (`{{id}}`, `{{slug}}`, `{{title}}`, `{{date}}`).
-5. Pfad der angelegten Datei ausgeben.
+5. Datei aus `.verdant-gl/templates/task.md` (oder `.local.md`-Override) anlegen, Platzhalter ersetzen (`{{id}}`, `{{slug}}`, `{{title}}` = gestrippter Titel, `{{extern}}` = Refs, `{{date}}`).
+6. Pfad der angelegten Datei ausgeben.
 
 ### `vc-task-list`
 
@@ -244,10 +245,11 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 ### `vc-feature-new "<name>"`
 
 **Funktion:**
-1. Slug aus Name (analog vc-task-new).
-2. `docs/features/<slug>/` anlegen mit `tasks/` und `tasks/done/`.
-3. `README.md` aus Template kopieren, Platzhalter ersetzen.
-4. Pfad ausgeben.
+1. Extern-Refs aus Name-Prefix extrahieren (analog vc-task-new). Refs ins `**Extern:**`-Feld, Name gestrippt.
+2. Slug aus dem **vollen** Name (Jira-ID bleibt im Verzeichnisnamen).
+3. `docs/features/<slug>/` anlegen mit `tasks/` und `tasks/done/`.
+4. `README.md` aus Template kopieren, Platzhalter ersetzen (`{{name}}` = gestrippter Name, `{{slug}}`, `{{extern}}`, `{{date}}`).
+5. Pfad ausgeben.
 
 ---
 
@@ -259,7 +261,7 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 # {{title}}
 
 **ID:** #{{id}}
-**Extern:**
+**Extern:** {{extern}}
 **Angelegt:** {{date}}
 
 ## Ziel
@@ -281,7 +283,7 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 ```markdown
 # Feature: {{name}}
 
-**Extern:**
+**Extern:** {{extern}}
 **Angelegt:** {{date}}
 
 ## Ziel

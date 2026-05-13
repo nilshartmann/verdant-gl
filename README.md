@@ -104,6 +104,18 @@ Neuen Task mit Titel anlegen, optional unter einem Feature-Ordner.
 # → docs/tasks/0042-watering-endpoint-hinzufuegen.md
 ```
 
+**Extern-Refs (Jira) direkt im Titel:** Prefix der Form `<JIRA>:` (mehrere
+kommagetrennt) wird automatisch ins `**Extern:**`-Feld übernommen und vom
+Titel gestrippt. Die Jira-ID bleibt im Dateinamen erhalten.
+
+```bash
+.verdant-gl/scripts/vc-task-new "ABC-123: Refactor auth module"
+# → docs/tasks/0042-abc-123-refactor-auth-module.md
+# Titel im File: "Refactor auth module", Extern: ABC-123
+```
+
+Gleiches Schema für `vc-feature-new`.
+
 ### Schritt 2 — Task beschreiben
 
 _Branch: `main`_

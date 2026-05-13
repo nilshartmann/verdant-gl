@@ -28,6 +28,16 @@ SLUG="$(make_slug "$NAME")"
 DATE="$(date +%Y-%m-%d)"
 FEATURE_DIR="$REPO_ROOT/docs/features/$SLUG"
 
+# Extern-Refs aus Name-Prefix extrahieren (Jira-Format), Name strippen
+EXTERN_REFS=""
+STRIPPED_NAME="$NAME"
+if [[ "$NAME" =~ ^[A-Z][A-Z0-9]+-[0-9]+([[:space:]]*,[[:space:]]*[A-Z][A-Z0-9]+-[0-9]+)*[[:space:]]*:[[:space:]]* ]]; then
+  PREFIX="${NAME%%:*}"
+  STRIPPED_NAME="${NAME#*:}"
+  STRIPPED_NAME="${STRIPPED_NAME# }"
+  EXTERN_REFS="$(echo "$PREFIX" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+' | paste -sd, - | sed 's/,/, /g')"
+fi
+
 if [[ -d "$FEATURE_DIR" ]]; then
   echo "Fehler: Feature-Verzeichnis '$FEATURE_DIR' existiert bereits." >&2
   exit 1
@@ -48,8 +58,9 @@ else
 fi
 
 sed \
-  -e "s/{{name}}/$NAME/g" \
+  -e "s/{{name}}/$STRIPPED_NAME/g" \
   -e "s/{{slug}}/$SLUG/g" \
+  -e "s/{{extern}}/$EXTERN_REFS/g" \
   -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$FEATURE_DIR/README.md"
 

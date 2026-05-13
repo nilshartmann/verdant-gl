@@ -63,6 +63,16 @@ ID="$(next_id)"
 SLUG="$(make_slug "$TITLE")"
 DATE="$(date +%Y-%m-%d)"
 
+# Extern-Refs aus Titel-Prefix extrahieren (Jira-Format), Titel strippen
+EXTERN_REFS=""
+STRIPPED_TITLE="$TITLE"
+if [[ "$TITLE" =~ ^[A-Z][A-Z0-9]+-[0-9]+([[:space:]]*,[[:space:]]*[A-Z][A-Z0-9]+-[0-9]+)*[[:space:]]*:[[:space:]]* ]]; then
+  PREFIX="${TITLE%%:*}"
+  STRIPPED_TITLE="${TITLE#*:}"
+  STRIPPED_TITLE="${STRIPPED_TITLE# }"
+  EXTERN_REFS="$(echo "$PREFIX" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+' | paste -sd, - | sed 's/,/, /g')"
+fi
+
 # Ziel-Verzeichnis bestimmen
 if [[ -n "$FEATURE_NAME" ]]; then
   FEATURE_SLUG="$(make_slug "$FEATURE_NAME")"
@@ -94,7 +104,8 @@ DEST="$TASK_DIR/$ID-$SLUG.md"
 sed \
   -e "s/{{id}}/$ID/g" \
   -e "s/{{slug}}/$SLUG/g" \
-  -e "s/{{title}}/$TITLE/g" \
+  -e "s/{{title}}/$STRIPPED_TITLE/g" \
+  -e "s/{{extern}}/$EXTERN_REFS/g" \
   -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$DEST"
 
