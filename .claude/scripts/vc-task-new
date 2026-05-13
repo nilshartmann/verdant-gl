@@ -132,4 +132,16 @@ sed \
   -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$DEST"
 
-echo "$DEST"
+ID_NUM="$((10#$ID))"
+REL_DEST="${DEST#$REPO_ROOT/}"
+
+echo "✓ Task #${ID_NUM} angelegt"
+echo "  Datei:   $REL_DEST"
+echo "  Titel:   $STRIPPED_TITLE"
+[[ -n "$FEATURE_NAME" ]] && echo "  Feature: $FEATURE_SLUG"
+[[ -n "$EXTERN_REFS" ]] && echo "  Extern:  $EXTERN_REFS"
+echo ""
+echo "Nächste Schritte:"
+echo "  1. Datei öffnen und Ziel/Kontext/Akzeptanzkriterien füllen"
+echo "  2. /task-plan ${ID_NUM}      — Implementierungsplan erstellen"
+echo "  3. /task-execute ${ID_NUM}   — Branch wechseln und Plan abarbeiten"

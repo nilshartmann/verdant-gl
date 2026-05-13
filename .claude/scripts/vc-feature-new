@@ -84,4 +84,15 @@ sed \
   -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$FEATURE_DIR/README.md"
 
-echo "$FEATURE_DIR"
+REL_DIR="${FEATURE_DIR#$REPO_ROOT/}"
+
+echo "✓ Feature '$SLUG' angelegt"
+echo "  Verzeichnis: $REL_DIR/"
+echo "  README:      $REL_DIR/README.md"
+echo "  Name:        $STRIPPED_NAME"
+[[ -n "$EXTERN_REFS" ]] && echo "  Extern:      $EXTERN_REFS"
+echo ""
+echo "Nächste Schritte:"
+echo "  1. README.md öffnen und Ziel/Hintergrund füllen"
+echo "  2. vc-task-new \"<titel>\" --feature $SLUG"
+echo "     — ersten Task unter dem Feature anlegen"
