@@ -59,6 +59,22 @@ Plan-Datei.
    - `.verdant-gl/templates/planning-hints.md` — falls vorhanden, als
      projektspezifische Planungshinweise einlesen; sonst überspringen.
 
+4b. **Klärungsphase (falls planning-hints.md eine vorschreibt).**
+
+   Falls die gelesene `planning-hints.md` eine Klärungsphase vor dem
+   Planen enthält (z.B. „Phase 1", „Fachliche Klärung", o.ä.), führe
+   sie jetzt **in dieser Session** durch — du bist interaktiv, der
+   Plan-Agent in Schritt 5 ist es nicht:
+
+   - Stelle Rückfragen im Freitext, eine pro Turn.
+   - Halte die geklärten Antworten als Kontext fest; sie fließen in
+     Schritt 5 als **Geklärter Kontext** ins Agent-Briefing ein.
+   - Warte auf explizites OK des Users, bevor du mit Schritt 5
+     weitermachst.
+
+   Falls `planning-hints.md` keine Klärungsphase beschreibt oder die
+   Datei nicht existiert: Schritt überspringen, direkt zu Schritt 5.
+
 5. **Plan-Agenten starten.**
 
    Subagent mit `subagent_type: "Plan"` und folgendem Briefing
@@ -71,6 +87,9 @@ Plan-Datei.
    >
    > **Feature-Kontext** *(nur wenn Task unter `docs/features/<name>/`)*:
    > \<Feature-README-Inhalt\>
+   >
+   > **Geklärter Kontext aus Klärungsphase** *(nur wenn Schritt 4b durchgeführt)*:
+   > \<Zusammenfassung der geklärten Punkte aus der Diskussion mit dem User\>
    >
    > **Projektstruktur und Konventionen** (aus `CLAUDE.md`):
    > \<relevante Auszüge — insbesondere Verifikationsbefehl\>
@@ -99,6 +118,9 @@ Plan-Datei.
    > - **Branch-Empfehlung:** `Working-Branch` (Default `work`),
    >   `--branch` (per-Task-Branch) oder `--worktree` — kurze
    >   Begründung; bei Working-Branch reicht "keine Isolation nötig".
+   > - **vc-task-start-Kommando:** `vc-task-start <id>` mit dem Flag
+   >   passend zur Branch-Empfehlung (`--branch`, `--worktree` oder
+   >   ohne Flag bei Working-Branch).
    > - **claude-Kommandozeile:** vollständig, z.B.
    >   `claude --model claude-sonnet-4-6 --effort medium`. Modell **und**
    >   Effort müssen enthalten sein.
@@ -122,13 +144,19 @@ Plan-Datei.
    - Den gesamten `## Handoff`-Abschnitt aus der Plan-Datei wörtlich
      in den Chat ausgeben — damit der User das `claude`-Kommando
      kopieren kann.
+   - Danach drei konkrete Schritte zum Kopieren auflisten:
+     1. `vc-task-start <id>` mit dem Flag passend zur Branch-Empfehlung
+        (`--branch`, `--worktree` oder ohne Flag bei Working-Branch).
+     2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).
+     3. `/task-execute <id>` in der neuen Session.
 
-   Format-Beispiel:
+   Format-Beispiel (bei Branch-Empfehlung `--branch`):
 
    ```
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
-   Execute-Session starten:
+   Nächste Schritte (außerhalb dieser Session):
+     vc-task-start 42 --branch
      claude --model claude-sonnet-4-6 --effort medium
    Dann in der neuen Session:
      /task-execute 42
@@ -140,5 +168,6 @@ Plan-Datei.
 - Der Plan-Agent ist read-only und erstellt nur den Datei-Inhalt; die
   eigentliche `Write`-Operation macht **dieser Skill** (Schritt 6) —
   damit klar ist, was hier passiert.
-- Bei `--branch` oder `--worktree` als Branch-Empfehlung: das wird in
-  `/task-execute` automatisch an `vc-task-start` weitergereicht.
+- `vc-task-start` ruft der User selbst auf — bewusst außerhalb von
+  Claude, weil ohnehin die Session gewechselt wird. `/task-execute`
+  geht von einer bereits vorbereiteten Arbeitsumgebung aus.

@@ -124,11 +124,12 @@ echtes-projekt/
    - `CLAUDE.md` des Projekts (Build-Befehle, Konventionen)
    - `.verdant-gl/templates/handoff.md` (Vorlage für Handoff-Block, ggf. `.local.md`-Override)
 4. Plan-Agent (`subagent_type: Plan`) briefen: schreib `## Plan` und `## Handoff` in die Datei `docs/.../<id>-<slug>.plan.md`.
-5. Am Ende: kopier-fertigen Block ausgeben für den User. Modell **und** Effort sind vom Plan-Agent gewählt; die Ausgabe ist immer mit beidem (Beispiel; konkrete Werte je nach Plan):
+5. Am Ende: kopier-fertigen Block ausgeben für den User. `vc-task-start` läuft bewusst außerhalb von Claude (Session wird ohnehin gewechselt). Flag zu `vc-task-start` ergibt sich aus der Branch-Empfehlung; Modell und Effort kommen aus dem Handoff (Beispiel):
    ```
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
-   Execute-Session starten:
+   Nächste Schritte (außerhalb dieser Session):
+     vc-task-start 42 --branch
      claude --model sonnet-4.6 --effort medium
    Dann in der neuen Session:
      /task-execute 42
@@ -170,10 +171,9 @@ claude --model sonnet-4.6 --effort medium
 **Ablauf:**
 
 1. `<id>-<slug>.plan.md` finden und lesen.
-2. Branch-Empfehlung aus `## Handoff` extrahieren.
-3. `vc-task-start <id>` mit entsprechenden Flags aufrufen (`--branch` oder `--worktree` falls empfohlen, sonst nur Branch-Wechsel auf `work`).
-4. Den `Prompt für Execute-Session`-Abschnitt aus `## Handoff` extrahieren und als eigene Operating-Anweisung anwenden — d.h. die Session arbeitet ab jetzt nach diesem Prompt.
-5. Schritte aus `## Plan` der Reihe nach umsetzen, Verifikation laut CLAUDE.md, Commits via `/commit`.
+2. Branch-Empfehlung aus `## Handoff` extrahieren und mit dem aktuellen Branch/Worktree abgleichen. Bei Abweichung: stoppen und User auf manuelles `vc-task-start <id> [--branch|--worktree]` hinweisen — der Skill ruft das Script bewusst nicht selbst auf, weil der User ohnehin die Session wechselt.
+3. Den `Prompt für Execute-Session`-Abschnitt aus `## Handoff` extrahieren und als eigene Operating-Anweisung anwenden — d.h. die Session arbeitet ab jetzt nach diesem Prompt.
+4. Schritte aus `## Plan` der Reihe nach umsetzen, Verifikation laut CLAUDE.md, Commits via `/commit`.
 
 ### `/commit`
 
@@ -310,6 +310,12 @@ Vorlage, die `/task-plan` für den `## Handoff`-Abschnitt nutzt. Repo-spezifisch
 **Effort:** {{effort}}
 **Grund:** {{rationale}}
 **Branch-Empfehlung:** {{branch_recommendation}}
+
+**Arbeitsumgebung vorbereiten** (außerhalb von Claude):
+
+```
+{{vc_task_start_command}}
+```
 
 **Session starten:**
 

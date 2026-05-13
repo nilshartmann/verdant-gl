@@ -154,14 +154,15 @@ claude --model claude-opus-4-7 --effort medium
 
 ### Schritt 4 — Execute-Session
 
-_Branch: `work` / `task/0042-…` / Worktree — `vc-task-start` wechselt
-automatisch gemäß dem im Handoff empfohlenen Branch-Modell._
+_Branch: `work` / `task/0042-…` / Worktree — vor Start der Session
+mit `vc-task-start` setzen (Flag laut Handoff-Empfehlung)._
 
-In einer neuen Claude-Instanz, gemäß Handoff-Empfehlung. Der Skill
-ruft `vc-task-start` mit der passenden Branch-Option und arbeitet
-die Schritte aus `## Plan` ab.
+`vc-task-start` außerhalb von Claude ausführen, danach neue
+Claude-Instanz mit dem Modell aus dem Handoff starten. `/task-execute`
+lädt den Plan und arbeitet die Schritte aus `## Plan` ab.
 
 ```bash
+vc-task-start 42 --branch         # bzw. --worktree oder ohne Flag
 claude --model claude-sonnet-4-6 --effort medium
 > /task-execute 42
 ```
@@ -208,7 +209,7 @@ Archiv-Commit. Kein automatischer Merge nach main.
 | Skill | Zweck |
 |---|---|
 | `/task-plan <id>` | Plan-Agent erstellt Implementierungsplan, schreibt `<id>-<slug>.plan.md` |
-| `/task-execute <id>` | Lädt Plan, ruft `vc-task-start` mit empfohlener Branch-Option, arbeitet Schritte ab |
+| `/task-execute <id>` | Lädt Plan, prüft Arbeitsumgebung, arbeitet Schritte ab (`vc-task-start` läuft davor außerhalb von Claude) |
 | `/commit [<id>]` | Commit `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)` (englisch, Imperativ) |
 | `/docs-update` | Erkennt Doku-Drift gegenüber Branch-Diff, schlägt konkrete Edits vor |
 
@@ -238,8 +239,9 @@ beim `install.sh`-Sync **nicht** überschrieben.
 ## Branch-Modelle
 
 `vc-task-start` kennt drei Modi. Der Plan-Agent empfiehlt den passenden
-im `## Handoff`-Abschnitt; `/task-execute` reicht ihn automatisch weiter.
-Manuell aufrufbar ist das Script jederzeit auch direkt.
+im `## Handoff`-Abschnitt; der User führt `vc-task-start` damit selbst
+außerhalb von Claude aus, bevor `/task-execute` in einer neuen Session
+startet.
 
 ### Modus 1 — `work` (Standard)
 

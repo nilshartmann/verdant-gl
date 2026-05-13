@@ -1,16 +1,17 @@
 ---
-description: "Execute-Session bootstrappen: Branch wechseln, Plan laden, Schritte umsetzen"
+description: "Execute-Session bootstrappen: Plan laden, Schritte umsetzen"
 argument-hint: "<task-id>"
 ---
 
 # /task-execute
 
-Bootstrappt die Umsetzungs-Session zu einem Task: liest die `.plan.md`,
-ruft `vc-task-start` mit der vom Plan-Agenten empfohlenen Branch-Option
-auf und arbeitet dann den `## Plan`-Abschnitt der Reihe nach ab.
+Bootstrappt die Umsetzungs-Session zu einem Task: liest die `.plan.md`
+und arbeitet den `## Plan`-Abschnitt der Reihe nach ab.
 
 **Wo ausführen:** in einer neuen Claude-Session, gestartet mit dem
 `claude`-Kommando aus dem `## Handoff`-Abschnitt der Plan-Datei.
+Die Arbeitsumgebung (Branch/Worktree) muss vorher via `vc-task-start`
+vorbereitet sein — das macht der User außerhalb von Claude.
 
 ## Vorbedingung
 
@@ -34,31 +35,23 @@ auf und arbeitet dann den `## Plan`-Abschnitt der Reihe nach ab.
    `## Plan` und `## Handoff` vorhanden sind. Sonst Abbruch mit
    Hinweis, dass der Plan unvollständig ist.
 
-3. **Branch-Empfehlung extrahieren.**
+3. **Arbeitsumgebung prüfen.**
 
    Aus dem `## Handoff`-Abschnitt die Zeile `**Branch-Empfehlung:** …`
-   parsen:
-   - Enthält `--worktree` → Modus `worktree`.
-   - Enthält `--branch` → Modus `branch`.
-   - Sonst (Default / "Working-Branch") → Modus `work`.
+   lesen. Aktuellen Branch (`git rev-parse --abbrev-ref HEAD`) mit der
+   Empfehlung vergleichen:
+   - Empfehlung enthält `--worktree`: Pfad sollte
+     `~/develop/<repo>-worktrees/task/<id>-…` sein und der Branch
+     `task/<id>-…`.
+   - Empfehlung enthält `--branch`: Branch sollte `task/<id>-…` sein.
+   - Sonst (Working-Branch): Branch sollte `work` sein.
 
-4. **`vc-task-start` aufrufen.**
+   Bei Abweichung **stoppen** und User darauf hinweisen, dass
+   `vc-task-start <id> [--branch|--worktree]` außerhalb von Claude
+   ausgeführt werden muss (und ggf. `cd` in den Worktree). Erst
+   weitermachen, wenn der User bestätigt oder die Umgebung stimmt.
 
-   Je nach Modus:
-
-   ```bash
-   .verdant-gl/scripts/vc-task-start <id>            # work (default)
-   .verdant-gl/scripts/vc-task-start <id> --branch    # branch
-   .verdant-gl/scripts/vc-task-start <id> --worktree  # worktree
-   ```
-
-   Die Ausgabe des Scripts dem User zeigen. Bei `--worktree`: das
-   Script druckt einen `cd …`-Hinweis aus — die Session muss in dem
-   neuen Pfad fortgesetzt werden. Falls die aktuelle Session **nicht**
-   im Worktree läuft, halten und User bitten, in den Worktree zu
-   wechseln und `/task-execute <id>` dort neu zu starten.
-
-5. **Operating-Anweisung übernehmen.**
+4. **Operating-Anweisung übernehmen.**
 
    Aus dem `## Handoff`-Abschnitt den Block **"Prompt für
    Execute-Session"** extrahieren. Ab diesem Punkt arbeitet die Session

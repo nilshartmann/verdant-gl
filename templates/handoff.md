@@ -5,6 +5,14 @@
 **Grund:** {{rationale}}
 **Branch-Empfehlung:** {{branch_recommendation}}
 
+**Arbeitsumgebung vorbereiten** (außerhalb von Claude):
+
+```
+{{vc_task_start_command}}
+```
+
+> `{{vc_task_start_command}}` ist `vc-task-start {{id}}` mit dem Flag aus der Branch-Empfehlung: `--branch`, `--worktree` oder ohne Flag bei Working-Branch.
+
 **Session starten:**
 
 ```
