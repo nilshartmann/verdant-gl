@@ -2,13 +2,36 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: vc-task-new \"<titel>\" [--feature <name>]" >&2
-  exit 1
+  cat >&2 <<'EOF'
+Usage: vc-task-new "<titel>" [--feature <name>]
+
+Legt einen neuen Task an. Titel optional mit Jira-Prefix
+(Format <PROJ-123>, mehrere kommagetrennt) — der Prefix wird ins
+**Extern:**-Feld übernommen und vom Titel gestrippt. Die Jira-ID
+bleibt im Dateinamen erhalten.
+
+Optionen:
+  --feature <name>   Task unter docs/features/<name>/tasks/ ablegen.
+  -h, --help         Diese Hilfe anzeigen.
+
+Beispiele:
+  vc-task-new "Watering endpoint hinzufügen"
+  vc-task-new "ABC-123: Refactor auth module"
+  vc-task-new "ABC-123, XYZ-9: Migrate database" --feature onboarding
+EOF
 }
 
 if [[ $# -lt 1 ]]; then
   usage
+  exit 1
 fi
+
+case "$1" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+esac
 
 TITLE="$1"
 shift

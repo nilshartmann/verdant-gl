@@ -2,11 +2,31 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: vc-feature-new \"<name>\"" >&2
-  exit 1
+  cat >&2 <<'EOF'
+Usage: vc-feature-new "<name>"
+
+Legt ein neues Feature-Verzeichnis unter docs/features/ an. Name
+optional mit Jira-Prefix (Format <PROJ-123>, mehrere kommagetrennt) —
+der Prefix wird ins **Extern:**-Feld der README übernommen und vom
+Namen gestrippt. Die Jira-ID bleibt im Verzeichnisnamen erhalten.
+
+Optionen:
+  -h, --help   Diese Hilfe anzeigen.
+
+Beispiele:
+  vc-feature-new "User onboarding"
+  vc-feature-new "PROJ-77: User onboarding"
+EOF
 }
 
-[[ $# -lt 1 ]] && usage
+[[ $# -lt 1 ]] && { usage; exit 1; }
+
+case "$1" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+esac
 
 NAME="$1"
 
