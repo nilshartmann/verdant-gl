@@ -6,11 +6,11 @@
 
 ## Ziel
 
-<Was soll erreicht werden? 2–4 Sätze.>
+_Was soll erreicht werden? 2–4 Sätze._
 
 ## Kontext / Hintergrund
 
-<Optional: warum, woraus folgt das, was sind die Randbedingungen?>
+_Optional: warum, woraus folgt das, was sind die Randbedingungen?_
 
 ## Akzeptanzkriterien
 

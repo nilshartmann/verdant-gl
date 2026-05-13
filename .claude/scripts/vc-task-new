@@ -11,13 +11,17 @@ Legt einen neuen Task an. Titel optional mit Jira-Prefix
 bleibt im Dateinamen erhalten.
 
 Optionen:
-  --feature <name>   Task unter docs/features/<name>/tasks/ ablegen.
+  --feature <ref>    Task unter einem Feature ablegen. <ref> kann sein:
+                     Slug (z.B. 'proj-77-user-onboarding'), Pfad zum
+                     Feature-Verzeichnis ('docs/features/proj-77-…/') oder
+                     Pfad zum tasks/-Unterordner — Slug wird abgeleitet.
   -h, --help         Diese Hilfe anzeigen.
 
 Beispiele:
   vc-task-new "Watering endpoint hinzufügen"
   vc-task-new "ABC-123: Refactor auth module"
   vc-task-new "ABC-123, XYZ-9: Migrate database" --feature onboarding
+  vc-task-new "Add foo" --feature docs/features/proj-77-user-onboarding/
 EOF
 }
 
@@ -98,7 +102,12 @@ fi
 
 # Ziel-Verzeichnis bestimmen
 if [[ -n "$FEATURE_NAME" ]]; then
-  FEATURE_SLUG="$(make_slug "$FEATURE_NAME")"
+  # --feature akzeptiert Slug, Pfad zum Feature-Verzeichnis oder Pfad zum
+  # tasks/-Unterverzeichnis (mit/ohne trailing slash). Daraus den Slug ableiten.
+  FEATURE_INPUT="${FEATURE_NAME%/}"
+  FEATURE_INPUT="${FEATURE_INPUT%/tasks}"
+  FEATURE_BASE="$(basename "$FEATURE_INPUT")"
+  FEATURE_SLUG="$(make_slug "$FEATURE_BASE")"
   TASK_DIR="$REPO_ROOT/docs/features/$FEATURE_SLUG/tasks"
   if [[ ! -d "$TASK_DIR" ]]; then
     echo "Fehler: Feature-Verzeichnis '$TASK_DIR' existiert nicht." >&2

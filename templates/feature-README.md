@@ -5,11 +5,11 @@
 
 ## Ziel
 
-<Was soll das Feature erreichen?>
+_Was soll das Feature erreichen?_
 
 ## Hintergrund / Motivation
 
-<Optional>
+_Optional._
 
 ## Tasks
 
