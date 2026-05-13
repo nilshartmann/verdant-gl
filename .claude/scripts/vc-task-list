@@ -1,6 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: vc-task-list
+
+Listet alle offenen Tasks (unter docs/tasks/ und docs/features/*/tasks/,
+ohne done/) mit ID, Plan-Indikator (P = Plan vorhanden), Titel, Feature
+und Pfad. Sortiert nach ID aufsteigend.
+
+Optionen:
+  -h, --help   Diese Hilfe anzeigen.
+EOF
+}
+
+if [[ $# -gt 0 ]]; then
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    *) echo "Fehler: unbekanntes Argument: $1" >&2; usage >&2; exit 1 ;;
+  esac
+fi
+
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
   echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
   exit 1
@@ -82,3 +102,9 @@ printf "%-6s  %-4s  %-40s  %-20s  %s\n" "------" "----" "-----------------------
 sort "$TMP_LIST" | while IFS=$'\t' read -r id plan_indicator title feature display_path; do
   printf "#%-5s  %-4s  %-40s  %-20s  %s\n" "$id" "$plan_indicator" "$title" "$feature" "$display_path"
 done
+
+echo ""
+echo "Plan-Spalte: 'P' = Plan-Datei vorhanden, leer = noch keiner."
+echo "Nächste Schritte:"
+echo "  /task-plan <id>      — Plan für Task erstellen"
+echo "  /task-execute <id>   — Task umsetzen (wechselt Branch automatisch)"

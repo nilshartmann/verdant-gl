@@ -2,11 +2,29 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: vc-task-start <id> [--branch|--worktree]" >&2
-  exit 1
+  cat >&2 <<'EOF'
+Usage: vc-task-start <id> [--branch|--worktree]
+
+Bereitet die Arbeitsumgebung für einen Task vor. Default: wechselt
+auf den Working-Branch 'work' (legt ihn an, falls nicht vorhanden).
+
+Optionen:
+  --branch     Eigenen Branch 'task/<id>-<slug>' von 'work' anlegen.
+  --worktree   Eigenen Worktree unter ~/develop/<repo>-worktrees/ anlegen.
+  -h, --help   Diese Hilfe anzeigen.
+
+Beispiele:
+  vc-task-start 42
+  vc-task-start 42 --branch
+  vc-task-start 42 --worktree
+EOF
 }
 
-[[ $# -lt 1 ]] && usage
+[[ $# -lt 1 ]] && { usage; exit 1; }
+
+case "$1" in
+  -h|--help) usage; exit 0 ;;
+esac
 
 RAW_ID="$1"
 shift
@@ -16,7 +34,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --branch)   MODE="branch"; shift ;;
     --worktree) MODE="worktree"; shift ;;
-    *) echo "Fehler: unbekanntes Argument: $1" >&2; usage ;;
+    *) echo "Fehler: unbekanntes Argument: $1" >&2; usage; exit 1 ;;
   esac
 done
 
