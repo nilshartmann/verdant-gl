@@ -35,6 +35,18 @@ vorbereitet sein — das macht der User außerhalb von Claude.
    `## Plan` und `## Handoff` vorhanden sind. Sonst Abbruch mit
    Hinweis, dass der Plan unvollständig ist.
 
+   **Tab-Titel setzen (best effort).** Aus der ersten Zeile der Plan-Datei
+   (`# Plan: <Titel> (#<id>)`) den Titel extrahieren, auf max. 50 Zeichen
+   kürzen (bei Bedarf `…` anhängen) und Terminal-Tab-Titel setzen —
+   nicht-gepaddete ID verwenden:
+
+   ```bash
+   printf '\e]1;execute #<id>: <titel-getrimmt>\a' 2>/dev/null || true
+   ```
+
+   Schlägt das fehl (kein TTY, Hook überschreibt sofort, etc.) — ohne
+   Fehlermeldung ignorieren und normal weitermachen.
+
 3. **Arbeitsumgebung prüfen.**
 
    Aus dem `## Handoff`-Abschnitt die Zeile `**Branch-Empfehlung:** …`
@@ -65,7 +77,7 @@ vorbereitet sein — das macht der User außerhalb von Claude.
 
 6. **Bei Unklarheiten anhalten.** Wenn der Plan an einer Stelle vage
    ist oder im Code etwas anders aussieht als im Plan beschrieben:
-   **stoppen, User fragen**, nicht raten. Plan kann mit `/task-plan
+   **stoppen, User fragen**, nicht raten. Plan kann mit `/tapwdsk-plan
    <id>` neu erstellt werden.
 
 7. **Nach dem letzten Schritt.**
