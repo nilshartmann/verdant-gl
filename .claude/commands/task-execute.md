@@ -41,10 +41,10 @@ vorbereitet sein — das macht der User außerhalb von Claude.
    nicht-gepaddete ID verwenden:
 
    ```bash
-   printf '\e]1;execute #<id>: <titel-getrimmt>\a' 2>/dev/null || true
+   osascript -e 'tell application "iTerm2" to tell current window to tell current tab to tell current session to set name to "execute #<id>: <titel-getrimmt>"' 2>/dev/null || true
    ```
 
-   Schlägt das fehl (kein TTY, Hook überschreibt sofort, etc.) — ohne
+   Schlägt das fehl (kein iTerm2, anderes OS, etc.) — ohne
    Fehlermeldung ignorieren und normal weitermachen.
 
 3. **Arbeitsumgebung prüfen.**
