@@ -61,7 +61,67 @@ Plan-Datei.
    Wenn `TASK_PATH` unter `docs/features/<name>/tasks/` liegt:
    - `docs/features/<name>/README.md` lesen → Feature-Ziel und
      -Hintergrund als Kontext für den Plan-Agenten merken.
+   - `FEATURE_NAME=<name>` merken — wird in Schritt 3b genutzt.
    - Sonst: ohne Feature-Kontext weiter — legitimer Solo-Task.
+     `FEATURE_NAME` bleibt leer.
+
+3b. **Verwandte Pläne ermitteln und auswählen.**
+
+   **Wenn `FEATURE_NAME` gesetzt (Task gehört zu einem Feature):**
+
+   Alle Plandateien im Feature-Ordner sammeln — aktive und abgeschlossene,
+   ohne den aktuell geplanten Task:
+
+   ```bash
+   find docs/features/<FEATURE_NAME>/tasks -name "*.plan.md" \
+     ! -name "<id>-*.plan.md"
+   ```
+
+   Alle Treffer nach Änderungsdatum absteigend sortieren. Kein
+   Mengen-Limit — Feature-Pläne sind per Definition verwandt.
+
+   **Wenn `FEATURE_NAME` leer (Solo-Task):**
+
+   Alle Plandateien im gesamten Repo sammeln — ohne den aktuell
+   geplanten Task:
+
+   ```bash
+   find docs -name "*.plan.md" ! -name "<id>-*.plan.md"
+   ```
+
+   Nach Änderungsdatum absteigend sortieren. Kandidaten nach Menge
+   filtern: bis 15 → alle; mehr als 15 → nur die 7 neuesten.
+
+   **Falls keine Kandidaten vorhanden:** Schritt überspringen, ohne
+   Meldung.
+
+   **Falls Kandidaten vorhanden:** Liste im Chat ausgeben — eine Zeile
+   pro Datei mit Pfad (damit `done/` erkennbar ist) und Änderungsdatum.
+   Bei Feature-Tasks zusätzlich deutlich kennzeichnen:
+
+   ```
+   Pläne aus Feature "<name>" (alle angeboten):
+     [1] docs/features/auth/tasks/done/0038-jwt-setup.plan.md  (2026-04-10)
+     [2] docs/features/auth/tasks/0041-refresh-token.plan.md   (2026-05-01)
+
+   Weitere Pläne aus dem Repo:
+     [3] docs/tasks/done/0035-cleanup-logging.plan.md          (2026-03-20)
+
+   Welche davon sollen als Kontext in den Plan einfließen?
+   Nummern eingeben (z.B. "1 3"), "alle" oder "keine":
+   ```
+
+   Bei Solo-Tasks entfällt der Feature-Block, nur die allgemeinen
+   Kandidaten werden angezeigt.
+
+   Auf Antwort des Nutzers warten. Danach:
+   - `keine` oder leere Eingabe → ohne Plan-Kontext weitermachen.
+   - `alle` → alle Kandidaten einlesen.
+   - Nummern → nur die gewählten Dateien einlesen.
+
+   Gewählte Plandateien vollständig lesen. Inhalte werden im
+   Plan-Agent-Briefing als Sektion **"Verwandte Pläne (Kontext)"**
+   mitgegeben (jeder Plan mit Dateipfad als Überschrift).
 
 4. **Projektkontext lesen.**
 
@@ -112,6 +172,9 @@ Plan-Datei.
    >
    > **Projektspezifische Planungshinweise** *(nur wenn `.verdant-gl/templates/planning-hints.md` vorhanden)*:
    > \<Inhalt der Datei — diese Hinweise haben Vorrang vor generischen Planungsdefaults\>
+   >
+   > **Verwandte Pläne (Kontext)** *(nur wenn Nutzer Pläne ausgewählt hat)*:
+   > \<Inhalt der gewählten Plandateien, je mit Dateipfad als Überschrift\>
    >
    > Erstelle für die Datei `\<PLAN_PATH\>` zwei Abschnitte:
    >

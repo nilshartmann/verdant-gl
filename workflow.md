@@ -91,3 +91,20 @@ Claude-Instanzen können parallel offen bleiben.
 - **Templates** (`.verdant-gl/templates/*.md`) sind per `*.local.md`
   projektspezifisch überschreibbar; `*.local.md` wird vom Sync nicht
   angefasst.
+
+## Kontext aus verwandten Plänen
+
+`/task-plan` sucht vor dem Start automatisch nach vorhandenen Plänen
+und zeigt sie als Kandidaten an — du wählst, welche als Kontext in den
+Plan-Agenten einfließen sollen.
+
+**Feature-Task:** Alle Pläne aus demselben Feature-Ordner werden
+vollständig angeboten (aktive und abgeschlossene, kein Mengen-Limit).
+Zusätzlich kannst du Pläne aus dem Rest des Repos ergänzen.
+
+**Solo-Task:** Alle Pläne aus `docs/` werden nach Datum sortiert
+angeboten; ab 15 Kandidaten nur die 7 neuesten.
+
+Da Task- und Plan-Dateien lokal liegen, kann der Plan-Agent bei Bedarf
+auch die zugehörige Task-Datei eines gewählten Plans nachlesen — der
+Pfad ist im Kandidaten-Display sichtbar.
