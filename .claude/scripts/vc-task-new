@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-Usage: vc-task-new "<titel>" [--feature <name>]
+Usage: vc-task-new "<titel>" [--feature <name>] [--body-file <pfad>]
 
 Legt einen neuen Task an. Titel optional mit Jira-Prefix
 (Format <PROJ-123>, mehrere kommagetrennt) — der Prefix wird ins
@@ -15,6 +15,12 @@ Optionen:
                      Slug (z.B. 'proj-77-user-onboarding'), Pfad zum
                      Feature-Verzeichnis ('docs/features/proj-77-…/') oder
                      Pfad zum tasks/-Unterordner — Slug wird abgeleitet.
+  --body-file <pfad> Markdown-Body aus Datei lesen; ersetzt die leeren
+                     Abschnitte (Ziel/Kontext/Akzeptanzkriterien) der
+                     erzeugten Task-Datei. Pfad muss in .verdant-gl/tmp/
+                     liegen; Datei wird nach dem Einlesen gelöscht.
+                     Eindeutigen, slug-basierten Dateinamen verwenden,
+                     z.B. .verdant-gl/tmp/<task-slug>-body.md
   -h, --help         Diese Hilfe anzeigen.
 
 Beispiele:
@@ -22,6 +28,7 @@ Beispiele:
   vc-task-new "ABC-123: Refactor auth module"
   vc-task-new "ABC-123, XYZ-9: Migrate database" --feature onboarding
   vc-task-new "Add foo" --feature docs/features/proj-77-user-onboarding/
+  vc-task-new "Refactoring auth" --body-file .verdant-gl/tmp/refactoring-auth-body.md
 EOF
 }
 
@@ -41,11 +48,17 @@ TITLE="$1"
 shift
 
 FEATURE_NAME=""
+BODY_FILE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --feature)
       [[ $# -lt 2 ]] && { echo "Fehler: --feature erwartet einen Namen." >&2; exit 1; }
       FEATURE_NAME="$2"
+      shift 2
+      ;;
+    --body-file)
+      [[ $# -lt 2 ]] && { echo "Fehler: --body-file erwartet einen Pfad." >&2; exit 1; }
+      BODY_FILE="$2"
       shift 2
       ;;
     *)
@@ -85,6 +98,16 @@ make_slug() {
     | sed 's/-\{2,\}/-/g' \
     | sed 's/^-//;s/-$//'
 }
+
+if [[ -n "$BODY_FILE" ]]; then
+  [[ -f "$BODY_FILE" ]] || { echo "Fehler: Body-Datei nicht gefunden: $BODY_FILE" >&2; exit 1; }
+  TMP_BASE="$(cd "$REPO_ROOT" && pwd -P)/.verdant-gl/tmp"
+  BODY_ABS="$(cd "$(dirname "$BODY_FILE")" && pwd -P)/$(basename "$BODY_FILE")"
+  case "$BODY_ABS" in
+    "$TMP_BASE"/*) ;;
+    *) echo "Fehler: --body-file muss innerhalb von .verdant-gl/tmp/ liegen (wird nach dem Einlesen gelöscht): $BODY_FILE" >&2; exit 1 ;;
+  esac
+fi
 
 ID="$(next_id)"
 SLUG="$(make_slug "$TITLE")"
@@ -141,6 +164,18 @@ sed \
   -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$DEST"
 
+if [[ -n "$BODY_FILE" ]]; then
+  # Header bis exklusiv zur ersten ## -Überschrift behalten,
+  # ab ## Ziel durch den ausformulierten Body ersetzen.
+  HEADER="$(awk 'NR==1,/^## /{ if (/^## /) exit; print }' "$DEST")"
+  {
+    printf '%s\n' "$HEADER"
+    cat "$BODY_ABS"
+  } > "$DEST.tmp"
+  mv "$DEST.tmp" "$DEST"
+  rm -f "$BODY_ABS"
+fi
+
 ID_NUM="$((10#$ID))"
 REL_DEST="${DEST#$REPO_ROOT/}"
 
@@ -151,6 +186,11 @@ echo "  Titel:   $STRIPPED_TITLE"
 [[ -n "$EXTERN_REFS" ]] && echo "  Extern:  $EXTERN_REFS"
 echo ""
 echo "Nächste Schritte:"
-echo "  1. Datei öffnen und Ziel/Kontext/Akzeptanzkriterien füllen"
-echo "  2. /task-plan ${ID_NUM}      — Implementierungsplan erstellen"
-echo "  3. /task-execute ${ID_NUM}   — Branch wechseln und Plan abarbeiten"
+if [[ -z "$BODY_FILE" ]]; then
+  echo "  1. Datei öffnen und Ziel/Kontext/Akzeptanzkriterien füllen"
+  echo "  2. /task-plan ${ID_NUM}      — Implementierungsplan erstellen"
+  echo "  3. /task-execute ${ID_NUM}   — Branch wechseln und Plan abarbeiten"
+else
+  echo "  1. /task-plan ${ID_NUM}      — Implementierungsplan erstellen"
+  echo "  2. /task-execute ${ID_NUM}   — Branch wechseln und Plan abarbeiten"
+fi

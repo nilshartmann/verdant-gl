@@ -34,7 +34,11 @@ abgeleitet.
 1. **Anlegen** auf `main`:
    `vc-task-new "<titel>" [--feature <name>]`
    → erzeugt `docs/tasks/<id>-<slug>.md`.
-2. **Beschreiben** (von Hand): Ziel und Akzeptanzkriterien ausfüllen.
+   Optional: `--body-file .verdant-gl/tmp/<task-slug>-body.md` übergibt
+   einen vorformulierten Markdown-Body (Ziel/Kontext/Akzeptanzkriterien).
+   Dateiname slug-basiert und eindeutig halten; Datei wird nach dem
+   Einlesen automatisch gelöscht.
+2. **Beschreiben** (von Hand oder per `--body-file`): Ziel und Akzeptanzkriterien ausfüllen.
 3. **Plan-Session** auf `main` (typisch Opus):
    `/task-plan <id>` → schreibt `<id>-<slug>.plan.md` mit `## Plan`
    und `## Handoff` (inkl. empfohlenem Modell und Branch-Modus).
@@ -62,7 +66,7 @@ abgeleitet.
 
 | Script | Zweck |
 |---|---|
-| `vc-task-new "<titel>" [--feature <name>]` | Task-Datei anlegen |
+| `vc-task-new "<titel>" [--feature <name>] [--body-file <pfad>]` | Task-Datei anlegen |
 | `vc-task-list` | Offene Tasks listen |
 | `vc-task-start <id> [--branch\|--worktree]` | Branch wechseln |
 | `vc-task-finish <id>` | Task archivieren |
