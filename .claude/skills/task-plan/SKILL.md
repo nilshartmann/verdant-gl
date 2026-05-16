@@ -163,6 +163,17 @@ Plan-Datei.
    > **Verwandte Pläne (Kontext)** *(nur wenn Nutzer Pläne ausgewählt hat)*:
    > \<Inhalt der gewählten Plandateien, je mit Dateipfad als Überschrift\>
    >
+   > **Exploration — bevorzugte Werkzeuge:** Nutze zum Verstehen der
+   > Codebase vorrangig die strukturierten Tools (`Glob`, `Grep`,
+   > `Read`). Wo das Projekt laut seiner `CLAUDE.md`
+   > MCP-Navigations-Tools vorsieht (z.B. `mcp__idea__*`), diese
+   > vorziehen. Bash nur, wenn die Tools es nicht abdecken — und dann
+   > **ohne** `find … -exec`, `for`-Schleifen über `$(...)` oder
+   > verschachtelte Command-Substitution: Claude Codes statischer
+   > Bash-Analyzer kann solche Befehle nicht verifizieren, sie erzeugen
+   > auch unter `auto` Permission-Mode Rückfragen und bremsen die
+   > Planung. Stattdessen einfache, einzeln analysierbare Aufrufe.
+   >
    > Erstelle für die Datei `\<PLAN_PATH\>` zwei Abschnitte:
    >
    > **1. `## Plan`** — konkret und umsetzbar, als nummerierte Schritte:

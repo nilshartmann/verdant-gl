@@ -404,6 +404,33 @@ der User die Permission-Mode-Einschränkung kennt und bewusst entscheiden kann.
 
 ---
 
+## Explorationsstil des Plan-Agenten
+
+Der Plan-Agent erkundet die Codebase, bevor er den Plan schreibt. `find … -exec`,
+`for`-Schleifen über `$(...)` und verschachtelte Command-Substitution kann Claude
+Codes statischer Bash-Analyzer nicht verifizieren — solche Befehle erzeugen auch
+im `auto` Permission-Mode harte Rückfragen (der statische Analyzer ist dem
+Classifier vorgeschaltet, eine Allow-Prefix-Regel wie `Bash(find:*)` deckt
+`-exec` nicht ab). Das bremst gerade die Planungsphase mit ihren vielen
+Explorations-Aufrufen.
+
+**Entscheidung:** Das Plan-Agent-Briefing in `/task-plan` weist den Agenten an,
+für Exploration die strukturierten Tools (`Glob`/`Grep`/`Read`) bzw. die in der
+Projekt-`CLAUDE.md` vorgesehenen MCP-Navigations-Tools zu bevorzugen und Bash nur
+für nicht abgedeckte Fälle zu nutzen — dann ohne die nicht analysierbaren
+Konstrukte. Bewusst eine **starke Vorgabe, kein hartes Verbot**: ein absolutes
+Bash-Verbot ließe sich beim eingebauten Plan-Agenten nicht zuverlässig
+durchsetzen und manche Exploration braucht Bash. Ziel ist die Reduktion der
+Rückfragen, nicht deren vollständige Eliminierung.
+
+**Begründung:** Reibungsärmere Planungsphase, ohne den Plan-Agenten umzubauen.
+Orthogonal dazu kann ein Zielprojekt einen read-only PreToolUse-Hook einsetzen,
+der nachweislich lesende Bash-Befehle automatisch erlaubt — das ist
+projektspezifisch und wird hier bewusst nicht mitgeliefert (siehe „Bewusst
+weggelassen").
+
+---
+
 ## Bewusst weggelassen
 
 - API-Aufrufe gegen Tracker (`gh`, `glab` o.ä.) — alles lokal
@@ -421,6 +448,7 @@ der User die Permission-Mode-Einschränkung kennt und bewusst entscheiden kann.
 - Dashboard-Anbindung
 - Multi-Plattform (nur macOS — `rsync`, `chmod`, etc. dürfen macOS-spezifisch sein)
 - Co-Authored-By / Claude-Hinweis in Commits
+- Read-only-Bash-Hook zur Permission-Prompt-Reduktion — projektspezifisch, gehört ins Zielprojekt (siehe „Explorationsstil des Plan-Agenten")
 
 ---
 
