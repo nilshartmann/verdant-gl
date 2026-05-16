@@ -82,16 +82,26 @@ vorbereitet sein — das macht der User außerhalb von Claude.
 
 7. **Nach dem letzten Schritt.**
 
-   Übersicht zeigen:
+   a) Alle Änderungen stagen:
+
+      ```bash
+      git add -A
+      ```
+
+      Damit sind die von diesem Skill gemachten Änderungen gestaged.
+      Eventuelle spätere Korrekturen landen als unstaged und sind so
+      klar vom ursprünglichen Umsetzungsstand abgrenzbar.
+
+   b) Übersicht zeigen:
    - Geänderte/neue Dateien.
    - Akzeptanzkriterien aus der Task-Datei: erfüllt / offen.
    - Nächste Schritte vorschlagen:
-     - `/commit` falls noch ungestaged.
+     - `/commit` (Änderungen sind bereits gestaged).
      - `.verdant-gl/scripts/vc-task-finish <id>` zum Archivieren.
 
 ## Hinweise
 
-- **Kein Auto-Commit.** Commits laufen über `/commit` mit User-OK.
+- **Kein Auto-Commit.** Die Änderungen werden am Ende gestaged, aber nicht committed — `/commit` läuft mit User-OK.
 - **Kein Auto-`vc-task-finish`.** Der User entscheidet, wann der Task
   als erledigt gilt.
 - Wenn `/task-execute` ohne vorherigen Plan aufgerufen wird, bricht es
