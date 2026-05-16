@@ -32,7 +32,7 @@ verdant-gl installieren:
 
 Die folgenden Verzeichnisse werden mit --delete synchronisiert
 (Inhalte im Ziel werden überschrieben oder gelöscht):
-  $DEST/.claude/commands/
+  $DEST/.claude/skills/
   $DEST/.verdant-gl/scripts/
   $DEST/.verdant-gl/templates/  (ohne --delete; *.local.md bleibt)
   $DEST/.verdant-gl/workflow.md (überschrieben)
@@ -49,12 +49,12 @@ fi
 
 echo "Sync verdant-gl: $SRC → $DEST"
 
-mkdir -p "$DEST/.claude/commands" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
+mkdir -p "$DEST/.claude/skills" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
 
 rsync -av --delete \
   --exclude '*.local.md' \
   --exclude 'settings.local.json' \
-  "$SRC/.claude/commands/" "$DEST/.claude/commands/"
+  "$SRC/.claude/skills/" "$DEST/.claude/skills/"
 
 rsync -av --delete \
   "$SRC/.claude/scripts/" "$DEST/.verdant-gl/scripts/"

@@ -34,7 +34,7 @@ bleiben beim User.
 | Build-Deskriptor (`package.json` scripts, `Makefile`, `pom.xml`, …) | `README.md`, `CLAUDE.md` | Build-/Verify-Befehle, Tool-Versionen |
 | Neue/entfernte Quellpfade oder Module (laut CLAUDE.md) | `CLAUDE.md` | Strukturübersicht, Modulbeschreibungen |
 | `compose.yaml`, `Dockerfile` | `README.md` | Setup-Voraussetzungen (DB, Services, …) |
-| `.claude/commands/**` (neu/gelöscht/umbenannt) | `CLAUDE.md`, `README.md` | Slash-Command-Aufzählungen |
+| `.claude/skills/**` (neu/gelöscht/umbenannt) | `CLAUDE.md`, `README.md` | Skill-Aufzählungen |
 | `.verdant-gl/scripts/**` (neu/gelöscht) | `CLAUDE.md`, `README.md` | Script-Aufzählungen, Usage-Hinweise |
 
 ## Ablauf
@@ -82,7 +82,7 @@ Wenn Modus 3 aktiv ist und der User zustimmt:
 
 - Lies `README.md` und `CLAUDE.md`.
 - Lies relevante Code-Stellen (genaue Pfade laut `CLAUDE.md`):
-  Build-Deskriptoren, Hauptquellpfade, `.claude/commands/`,
+  Build-Deskriptoren, Hauptquellpfade, `.claude/skills/`,
   `.verdant-gl/scripts/`.
 - Befunde wie in Schritt 4 zeigen, weiter ab Schritt 5.
 

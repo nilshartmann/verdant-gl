@@ -6,7 +6,7 @@
 
 - **Was und wie:** [`README.md`](./README.md) — Nutzersicht (Installation, Skills, Scripts, Templates, Workflow).
 - **Warum:** [`docs/design.md`](./docs/design.md) — alle Designentscheidungen mit Begründung, inkl. „Bewusst weggelassen". Bevor du etwas hinzufügst, prüf diese Liste — vieles ist absichtlich nicht da.
-- **Code als Quelle der Wahrheit:** `.claude/scripts/` und `.claude/commands/` — schau direkt rein, statt zu raten.
+- **Code als Quelle der Wahrheit:** `.claude/scripts/` und `.claude/skills/` — schau direkt rein, statt zu raten.
 
 ## Validieren
 

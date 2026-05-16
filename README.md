@@ -19,7 +19,7 @@ cd ~/dein/projekt
 ~/develop/verdant-gl/install.sh
 ```
 
-Synchronisiert `.claude/commands/`, `.verdant-gl/scripts/` und
+Synchronisiert `.claude/skills/`, `.verdant-gl/scripts/` und
 `.verdant-gl/templates/` ins Zielprojekt. Vor dem Sync wird gefragt
 (`--yes` zum Überspringen). `*.local.md`-Templates im Ziel bleiben
 unverändert.
@@ -74,7 +74,7 @@ Mach dich mit diesem Projekt vertraut:
 ```
 projekt/
 ├─ .claude/
-│  └─ commands/         ← Skills (rsync)
+│  └─ skills/           ← Skills (rsync)
 ├─ .verdant-gl/
 │  ├─ scripts/          ← vc-* Bash-Helper (rsync)
 │  ├─ templates/        ← Templates + lokale *.local.md
@@ -204,7 +204,7 @@ Archiv-Commit. Kein automatischer Merge nach main.
 
 ## Komponenten
 
-### Skills (`.claude/commands/`)
+### Skills (`.claude/skills/`)
 
 | Skill | Zweck |
 |---|---|

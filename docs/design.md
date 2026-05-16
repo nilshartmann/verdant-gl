@@ -60,11 +60,11 @@
 ```
 verdant-gl/
 ├─ .claude/
-│  ├─ commands/                       ← Skills
-│  │  ├─ task-plan.md
-│  │  ├─ task-execute.md
-│  │  ├─ commit.md
-│  │  └─ docs-update.md
+│  ├─ skills/                         ← Skills
+│  │  ├─ task-plan/SKILL.md
+│  │  ├─ task-execute/SKILL.md
+│  │  ├─ commit/SKILL.md
+│  │  └─ docs-update/SKILL.md
 │  └─ scripts/                        ← Bash-Helper
 │     ├─ vc-task-new
 │     ├─ vc-task-list
@@ -84,7 +84,7 @@ verdant-gl/
 ```
 echtes-projekt/
 ├─ .claude/
-│  └─ commands/                       ← rsync-Kopie aus Master
+│  └─ skills/                         ← rsync-Kopie aus Master
 ├─ .verdant-gl/
 │  ├─ scripts/                        ← rsync-Kopie aus Master
 │  └─ templates/                      ← rsync-Kopie + lokale Overrides
@@ -353,12 +353,12 @@ if [[ ! -d "$DEST/.git" ]]; then
   exit 1
 fi
 
-mkdir -p "$DEST/.claude/commands" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
+mkdir -p "$DEST/.claude/skills" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
 
 rsync -av --delete \
   --exclude '*.local.md' \
   --exclude 'settings.local.json' \
-  "$SRC/.claude/commands/" "$DEST/.claude/commands/"
+  "$SRC/.claude/skills/" "$DEST/.claude/skills/"
 
 rsync -av --delete \
   "$SRC/.claude/scripts/" "$DEST/.verdant-gl/scripts/"

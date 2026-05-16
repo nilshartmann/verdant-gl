@@ -217,9 +217,9 @@ Plan-Datei.
 7. **Im Chat zusammenfassen.**
 
    - Pfad der erzeugten Datei nennen.
-   - Den gesamten `## Handoff`-Abschnitt aus der Plan-Datei wörtlich
-     in den Chat ausgeben — damit der User das `claude`-Kommando
-     kopieren kann.
+   - Den `## Handoff`-Abschnitt aus der Plan-Datei ausgeben — **ohne**
+     den "Prompt für Execute-Session"-Block (dieser verbleibt nur in der
+     Datei; `/task-execute` liest ihn von dort automatisch ein).
    - Danach drei konkrete Schritte zum Kopieren auflisten:
      1. `vc-task-start <id>` mit dem Flag passend zur Branch-Empfehlung
         (`--branch`, `--worktree` oder ohne Flag bei Working-Branch).
