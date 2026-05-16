@@ -382,6 +382,28 @@ cd ~/projekte/echtes-projekt
 
 ---
 
+## Modellwahl und `auto` Permission-Mode
+
+Claude Codes `auto` Permission-Mode (classifier-basiertes automatisches Erlauben
+von Tool-Calls) ist nur mit `claude-sonnet-4-6`, `claude-opus-4-6` und
+`claude-opus-4-7` nutzbar — `claude-haiku-4-5` erfüllt die Modell-Voraussetzung
+nicht. Wählt der Plan-Agent Haiku für die Execute-Session, fällt diese Session
+aus dem `auto` Mode heraus und der User bekommt wieder Permission-Prompts.
+
+**Entscheidung:** Haiku wird **nicht** aus der Empfehlungsliste entfernt. Stattdessen
+zeigt `/task-plan` bei einer Haiku-Empfehlung zwei deutliche Warnungen:
+1. Einen Warnblock direkt in der plan.md (Handoff-Abschnitt) — sichtbar beim
+   späteren Nachlesen.
+2. Eine hervorgehobene Warnung in der Chat-Ausgabe vor den "Nächste Schritte".
+
+Die Modellwahl bleibt beim User; die Warnung informiert, ohne zu blockieren.
+
+**Begründung:** Die Häufigkeit von Haiku-Empfehlungen soll beobachtet werden.
+Ein Ausbau würde diese Beobachtung verhindern. Die Warnung stellt sicher, dass
+der User die Permission-Mode-Einschränkung kennt und bewusst entscheiden kann.
+
+---
+
 ## Bewusst weggelassen
 
 - API-Aufrufe gegen Tracker (`gh`, `glab` o.ä.) — alles lokal

@@ -42,6 +42,9 @@ abgeleitet.
 3. **Plan-Session** auf `main` (typisch Opus):
    `/task-plan <id>` → schreibt `<id>-<slug>.plan.md` mit `## Plan`
    und `## Handoff` (inkl. empfohlenem Modell und Branch-Modus).
+   **Hinweis:** Empfiehlt der Plan-Agent `claude-haiku-4-5`, erscheint eine
+   Warnung — Haiku 4.5 unterstützt den `auto` Permission-Mode nicht, die
+   Execute-Session zeigt dann Permission-Prompts. Alternativ: `claude-sonnet-4-6`.
 4. **Execute-Session** in neuer Claude-Instanz gemäß Handoff:
    `/task-execute <id>` → ruft `vc-task-start` mit dem empfohlenen
    Branch-Modus auf und arbeitet die Schritte ab.

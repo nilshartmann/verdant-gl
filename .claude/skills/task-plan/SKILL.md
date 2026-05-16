@@ -176,6 +176,11 @@ Plan-Datei.
    > Platzhalter konkret füllen:
    > - **Modell:** vollständige Model-ID — `claude-opus-4-7`,
    >   `claude-sonnet-4-6` oder `claude-haiku-4-5`.
+   >   Wenn du `claude-haiku-4-5` wählst: Füge direkt nach der `**Modell:**`-Zeile
+   >   einen Blockquote ein, der darauf hinweist, dass `claude-haiku-4-5` den
+   >   `auto` Permission-Mode nicht unterstützt, daher in der Execute-Session
+   >   wieder Permission-Prompts erscheinen, und wer das vermeiden will stattdessen
+   >   `claude-sonnet-4-6` verwenden soll.
    > - **Effort:** `high`, `medium` oder `low`.
    > - **Grund:** 1–2 Sätze, warum diese Wahl zur Plan-Komplexität passt.
    > - **Branch-Empfehlung:** `Working-Branch` (Default `work`),
@@ -224,6 +229,17 @@ Plan-Datei.
    Dann in der neuen Session:
      /task-execute 42
    ```
+
+   Falls das im Handoff gewählte Modell `claude-haiku-4-5` ist, direkt nach dem
+   Handoff-Block und vor den Nächsten Schritten eine deutlich abgesetzte Warnung
+   ausgeben:
+
+   > **WARNUNG — kein `auto` Permission-Mode:** Das gewählte Modell
+   > `claude-haiku-4-5` unterstützt den `auto` Permission-Mode in Claude Code
+   > nicht. Die Execute-Session zeigt daher wieder Permission-Prompts. Wer das
+   > vermeiden will, startet die Session stattdessen mit `claude-sonnet-4-6`.
+
+   Diese Warnung erscheint **nur** bei `claude-haiku-4-5`, nicht bei Sonnet oder Opus.
 
 ## Hinweise
 
