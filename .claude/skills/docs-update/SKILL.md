@@ -37,6 +37,18 @@ bleiben beim User.
 | `.claude/skills/**` (neu/gelöscht/umbenannt) | `CLAUDE.md`, `README.md` | Skill-Aufzählungen |
 | `.verdant-gl/scripts/**` (neu/gelöscht) | `CLAUDE.md`, `README.md` | Script-Aufzählungen, Usage-Hinweise |
 
+## CLAUDE.md schlank halten
+
+`CLAUDE.md` so schlank wie möglich halten. Keine Redundanzen, um Drift
+zu vermeiden.
+
+- Nur Informationen aufnehmen, die **nicht** aus anderen Artefakten
+  (`README.md`, Source-Code, Build-Deskriptoren) ableitbar sind — oder
+  die dort nur mit erheblichem Aufwand zu finden wären.
+- Bei **Cold-Read** aktiv prüfen: Enthält `CLAUDE.md` Informationen,
+  die direkt aus `README.md` oder dem Code ableitbar sind? → Entfernung
+  vorschlagen.
+
 ## Ablauf
 
 1. **Diff laden.** Modus bestimmen, dann `git diff --name-only` und für
