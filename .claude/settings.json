@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(vc-task-list:*)",
+      "Bash(vc-task-new:*)",
+      "Bash(vc-feature-new:*)",
+      "Write(.verdant-gl/tmp/**)"
+    ]
+  }
+}
