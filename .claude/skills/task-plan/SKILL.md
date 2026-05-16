@@ -35,19 +35,6 @@ Plan-Datei.
    - Pfad merken als `TASK_PATH`. Slug aus Basename ableiten:
      `<id>-<slug>` → `PLAN_PATH=<dir>/<id>-<slug>.plan.md`.
 
-1b. **Tab-Titel setzen (best effort).**
-
-   Titel aus erster Zeile der Task-Datei (`# <Titel>`) lesen, auf max.
-   50 Zeichen kürzen (bei Bedarf `…` anhängen) und Terminal-Tab-Titel
-   setzen — nicht-gepaddete ID verwenden:
-
-   ```bash
-   osascript -e 'tell application "iTerm2" to tell current window to tell current tab to tell current session to set name to "plan #<id>: <titel-getrimmt>"' 2>/dev/null || true
-   ```
-
-   Schlägt das fehl (kein iTerm2, anderes OS, etc.) — ohne
-   Fehlermeldung ignorieren und normal weitermachen.
-
 2. **Existierenden Plan prüfen.**
 
    - Wenn `PLAN_PATH` existiert: ersten Abschnitt anzeigen und fragen:
