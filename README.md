@@ -210,7 +210,7 @@ Archiv-Commit. Kein automatischer Merge nach main.
 |---|---|
 | `/task-plan <id>` | Plan-Agent erstellt Implementierungsplan, schreibt `<id>-<slug>.plan.md` |
 | `/task-execute <id>` | Lädt Plan, prüft Arbeitsumgebung, arbeitet Schritte ab (`vc-task-start` läuft davor außerhalb von Claude) |
-| `/commit [<id>]` | Commit `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)` (englisch, Imperativ) |
+| `/commit [<id>]` | Commit `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)` (Default englisch/Imperativ, pro Projekt via `commit.local.md` umstellbar) |
 | `/docs-update` | Erkennt Doku-Drift gegenüber Branch-Diff, schlägt konkrete Edits vor |
 
 ### Bash-Scripts (`.verdant-gl/scripts/`)

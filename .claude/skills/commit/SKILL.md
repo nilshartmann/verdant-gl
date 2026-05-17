@@ -6,7 +6,9 @@ argument-hint: "[<task-id>]"
 # /commit
 
 Erstellt einen Single-Line-Commit (Body nur bei mehreren Extern-Refs).
-Englisch, Imperativ. **Kein `Co-Authored-By`-Footer, kein Claude-Hinweis.**
+Imperativ. Sprache **Englisch** als Default, pro Projekt überschreibbar
+(siehe „Projekt-Konfiguration"). **Kein `Co-Authored-By`-Footer, kein
+Claude-Hinweis.**
 
 **Subject-Format:**
 
@@ -16,6 +18,24 @@ Englisch, Imperativ. **Kein `Co-Authored-By`-Footer, kein Claude-Hinweis.**
 
 **Wo ausführen:** überall im Repo — Working-Branch `work`, Per-Task-Branch
 oder Worktree.
+
+## Projekt-Konfiguration
+
+Optional pro Projekt über `.verdant-gl/templates/commit.local.md`
+(Freitext-Markdown, vom Sync ausgenommen — analog `planning-hints.md`).
+**Vor Schritt 3** lesen, falls vorhanden; sonst Defaults verwenden:
+
+- **Sprache:** steuert die Sprache von Subject (und ggf. Body-Text).
+  Default **Englisch**, Imperativ. Erkennt die Datei z.B. „Deutsch" /
+  „Englisch", danach richten. Der `Refs:`-Trailer und das Format
+  (Prefix/Suffix, `(#<id>)`) bleiben sprachunabhängig unverändert.
+- **Single-Line-only** (optional): wenn gesetzt, **niemals** einen
+  beschreibenden Body schreiben — es reicht stets die erste Zeile
+  (Subject). Der `Refs:`-Trailer bei mehreren Extern-Refs ist davon
+  **nicht** betroffen und wird weiterhin als zweite `-m`-Nachricht
+  angehängt; er ist keine Beschreibung.
+
+Datei nicht vorhanden oder Schlüssel fehlt → jeweiliger Default.
 
 ## Vorbedingung
 
@@ -83,7 +103,8 @@ Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
 
 3. **Subject formulieren.**
 
-   - **Englisch, Imperativ, knapp** aus `git diff --staged` ableiten.
+   - **Imperativ, knapp** aus `git diff --staged` ableiten — in der
+     laut „Projekt-Konfiguration" ermittelten Sprache (Default Englisch).
    - Subject inkl. Prefix/Suffix soll möglichst ≤ 72 Zeichen bleiben.
      Falls länger: User um kürzere Variante bitten.
    - Format nach Regeln oben zusammensetzen.

@@ -184,6 +184,22 @@ Plan-Datei.
    > - Verifikation nach jedem Schritt (Befehl laut `CLAUDE.md`).
    >
    > **2. `## Handoff`** — nach dem Format aus `.verdant-gl/templates/handoff.md`.
+   >
+   > **Modellwahl — Bewertungsmaßstab:** Bewerte **nicht** die abstrakte
+   > Schwierigkeit der Task, sondern die *Rest-Schwierigkeit der
+   > Ausführung gegeben diesen Plan*. Ein guter, detaillierter
+   > Schritt-für-Schritt-Plan senkt die Anforderung an das
+   > Ausführungsmodell erheblich — die anspruchsvolle Denkarbeit ist
+   > dann hier in der Planung bereits geleistet. Wähle deshalb im
+   > Zweifel das **günstigere** Modell und die **niedrigere** Effort-Stufe;
+   > eine Hochstufung musst du im **Grund** mit einer konkreten,
+   > unvermeidbaren Ausführungs-Schwierigkeit rechtfertigen (z.B. „Plan
+   > lässt eine Design-Entscheidung bewusst offen, die erst beim
+   > Implementieren am Code fallen kann" oder „erfordert nicht-lokales
+   > Refactoring über viele Dateien"). „Task ist fachlich komplex" ist
+   > **keine** gültige Begründung, wenn der Plan die Schritte eindeutig
+   > vorgibt.
+   >
    > Platzhalter konkret füllen:
    > - **Modell:** vollständige Model-ID — `claude-opus-4-7`,
    >   `claude-sonnet-4-6` oder `claude-haiku-4-5`.
@@ -193,7 +209,10 @@ Plan-Datei.
    >   wieder Permission-Prompts erscheinen, und wer das vermeiden will stattdessen
    >   `claude-sonnet-4-6` verwenden soll.
    > - **Effort:** `high`, `medium` oder `low`.
-   > - **Grund:** 1–2 Sätze, warum diese Wahl zur Plan-Komplexität passt.
+   > - **Grund:** 1–2 Sätze nach obigem Bewertungsmaßstab — warum die
+   >   Rest-Schwierigkeit der Ausführung *mit diesem Plan* genau dieses
+   >   Modell/Effort verlangt; bei Hochstufung die konkrete Schwierigkeit
+   >   benennen.
    > - **Branch-Empfehlung:** `Working-Branch` (Default `work`),
    >   `--branch` (per-Task-Branch) oder `--worktree` — kurze
    >   Begründung; bei Working-Branch reicht "keine Isolation nötig".
