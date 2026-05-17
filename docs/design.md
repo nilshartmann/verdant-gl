@@ -334,6 +334,15 @@ Vorlage, die `/task-plan` für den `## Handoff`-Abschnitt nutzt. Repo-spezifisch
 > {{task_specific_hints}}
 ```
 
+### `templates/commit.local.md.example`
+
+Beispiel-Konfiguration für `/commit`. Mitgeliefert (synct, da nicht auf
+`.local.md` endend); der Nutzer kopiert sie zu `commit.local.md`, das
+vom Sync ausgenommen ist und allein vom Skill gelesen wird. Steuert
+Commit-Sprache (Default Englisch) und optional Single-Line-only. Bewusst
+Freitext statt Key-Value-Format — kein zusätzlicher Parser, konsistent
+mit `planning-hints.md`.
+
 ---
 
 ## Sync-Mechanik

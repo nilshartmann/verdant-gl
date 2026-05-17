@@ -235,6 +235,7 @@ beim `install.sh`-Sync **nicht** überschrieben.
 | `feature-README.md` | Vorlage für Feature-Ordner, wird von `vc-feature-new` angelegt | `feature-README.local.md` |
 | `handoff.md` | Struktur des `## Handoff`-Abschnitts, den der Plan-Agent schreibt | `handoff.local.md` |
 | `planning-hints.md` | Projektspezifische Planungshinweise für den Plan-Agenten — wird von `/task-plan` eingelesen, falls vorhanden; **nicht** von verdant-gl mitgeliefert, sondern manuell angelegt | — |
+| `commit.local.md.example` | Beispiel-Konfiguration für `/commit` (Sprache, Single-Line-only) — zu `commit.local.md` kopieren und anpassen; nur Letztere wird gelesen | `commit.local.md` |
 
 ## Branch-Modelle
 

@@ -22,7 +22,8 @@ oder Worktree.
 ## Projekt-Konfiguration
 
 Optional pro Projekt über `.verdant-gl/templates/commit.local.md`
-(Freitext-Markdown, vom Sync ausgenommen — analog `planning-hints.md`).
+(Freitext-Markdown, vom Sync ausgenommen). Als Startpunkt die
+mitgelieferte `commit.local.md.example` dorthin kopieren.
 **Vor Schritt 3** lesen, falls vorhanden; sonst Defaults verwenden:
 
 - **Sprache:** steuert die Sprache von Subject (und ggf. Body-Text).

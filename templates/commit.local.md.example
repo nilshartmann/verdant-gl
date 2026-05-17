@@ -1,0 +1,27 @@
+# commit.local.md — Projekt-Konfiguration für /commit
+
+Diese Beispieldatei zu `commit.local.md` (im selben Verzeichnis,
+`.verdant-gl/templates/`) kopieren und anpassen. Nur `commit.local.md`
+wird von `/commit` gelesen; `.example` dient nur als Vorlage und wird
+vom `install.sh`-Sync mitgeliefert, `commit.local.md` selbst bleibt
+vom Sync ausgenommen.
+
+Freitext genügt — kein festes Format. Relevant sind nur die beiden
+folgenden Aussagen:
+
+## Sprache
+
+Commit-Subject (und ggf. Body-Text) auf **Deutsch** verfassen,
+Imperativ.
+
+(Default ohne diese Datei: Englisch. Der `Refs:`-Trailer und das
+Format — Prefix/Suffix, `(#<id>)` — bleiben sprachunabhängig.)
+
+## Single-Line-only
+
+Niemals einen beschreibenden Body schreiben — die erste Zeile
+(Subject) reicht immer.
+
+(Diese Zeile weglassen, wenn beschreibende Bodies erlaubt sein sollen.
+Der `Refs:`-Trailer bei mehreren Extern-Refs ist davon nicht betroffen
+und wird weiterhin angehängt.)
