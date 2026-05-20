@@ -73,7 +73,10 @@ REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
   exit 1
 }
 
-# Nächste freie ID: höchste vorhandene ID + 1
+# Nächste freie ID: Maximum aus Dateiscan und Counter-Datei + 1.
+# Die Counter-Datei (.verdant-gl/task-sequence) verhindert Kollisionen,
+# wenn eine Task-Datei nach der Erstellung nicht sofort committed wird
+# und in der Zwischenzeit weitere Tasks entstehen.
 next_id() {
   local max=0
   local id
@@ -81,12 +84,24 @@ next_id() {
     filename="$(basename "$file")"
     if [[ "$filename" =~ ^([0-9]{4})- ]]; then
       id="$((10#${BASH_REMATCH[1]}))"
-      if (( id > max )); then
-        max=$id
-      fi
+      (( id > max )) && max=$id
     fi
   done < <(find "$REPO_ROOT/docs" -name "*.md" -not -name "*.plan.md" -print0 2>/dev/null)
-  printf "%04d" $(( max + 1 ))
+
+  local seq_file="$REPO_ROOT/.verdant-gl/task-sequence"
+  if [[ -f "$seq_file" ]]; then
+    local seq_raw
+    seq_raw="$(tr -d '[:space:]' < "$seq_file")"
+    if [[ "$seq_raw" =~ ^[0-9]+$ ]]; then
+      local seq_num
+      seq_num="$((10#$seq_raw))"
+      (( seq_num > max )) && max=$seq_num
+    fi
+  fi
+
+  local next=$(( max + 1 ))
+  printf "%04d\n" "$next" > "$seq_file"
+  printf "%04d" "$next"
 }
 
 # Slug aus Titel: lowercase, Sonderzeichen → -, Mehrfach-- zusammenziehen
@@ -188,9 +203,11 @@ echo ""
 echo "Nächste Schritte:"
 if [[ -z "$BODY_FILE" ]]; then
   echo "  1. Datei öffnen und Ziel/Kontext/Akzeptanzkriterien füllen"
+  echo "  2. git add $REL_DEST .verdant-gl/task-sequence && git commit -m \"task ...\""
+  echo "  3. /task-plan ${ID_NUM}      — Implementierungsplan erstellen"
+  echo "  4. /task-execute ${ID_NUM}   — Branch wechseln und Plan abarbeiten"
+else
+  echo "  1. git add $REL_DEST .verdant-gl/task-sequence && git commit -m \"task ...\""
   echo "  2. /task-plan ${ID_NUM}      — Implementierungsplan erstellen"
   echo "  3. /task-execute ${ID_NUM}   — Branch wechseln und Plan abarbeiten"
-else
-  echo "  1. /task-plan ${ID_NUM}      — Implementierungsplan erstellen"
-  echo "  2. /task-execute ${ID_NUM}   — Branch wechseln und Plan abarbeiten"
 fi

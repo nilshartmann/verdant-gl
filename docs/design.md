@@ -37,7 +37,7 @@
 |---|---|---|
 | Task-Storage | Lokale Markdown-Dateien | VPN-Latenz, leichtgewichtig, kein MR-Workflow |
 | Plan-Storage | Separate Datei `*.plan.md` neben Task-Datei | Physische Trennung Plan/Ausführung |
-| ID-Vergabe | Global eindeutig, 4-stellig zero-padded (`0042`) | Eindeutig im Commit-Prefix `#42:`, überlebt Umzüge |
+| ID-Vergabe | Global eindeutig, 4-stellig zero-padded (`0042`); Counter-Datei `.verdant-gl/task-sequence` | Eindeutig im Commit-Prefix `#42:`, überlebt Umzüge; Counter verhindert Kollisionen bei verzögertem Commit |
 | Status-Tracking | Ordner-basiert (`done/` für erledigt) | Keine Frontmatter-Pflege, visuell durch `ls` |
 | `ideas/`-Trichter | weg | Solo-Setup, schärfen geht von Hand |
 | Features | Optional, als Ordner mit `README.md` + eigenem `tasks/`-Unterordner | Lockere Klammer, kein eigener Skill |
@@ -208,7 +208,7 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 ### `vc-task-new "<titel>" [--feature <name>]`
 
 **Funktion:**
-1. Nächste freie ID finden: höchste vorhandene ID unter `docs/tasks/**/*.md` + 1, 4-stellig zero-padded.
+1. Nächste freie ID finden: Maximum aus (a) höchster vorhandener ID unter `docs/**/*.md` und (b) Counter-Datei `.verdant-gl/task-sequence` + 1, 4-stellig zero-padded. Counter-Datei wird bei jedem Aufruf aktualisiert und verhindert Kollisionen, wenn die Task-Datei nicht sofort committed wird.
 2. Extern-Refs aus Titel-Prefix extrahieren: matched `^<JIRA>(, <JIRA>)*:\s*` (Format `[A-Z][A-Z0-9]+-[0-9]+`). Refs landen ins `**Extern:**`-Feld, Prefix wird vom Titel gestrippt. Slug wird aus dem **vollen** Titel gebildet — Jira-ID bleibt so im Dateinamen erhalten.
 3. Slug aus Titel: lowercase, Sonderzeichen → `-`, Mehrfach-`-` zusammenziehen.
 4. Ziel-Verzeichnis:
