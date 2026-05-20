@@ -10,7 +10,7 @@ und arbeitet den `## Plan`-Abschnitt der Reihe nach ab.
 
 **Wo ausführen:** in einer neuen Claude-Session, gestartet mit dem
 `claude`-Kommando aus dem `## Handoff`-Abschnitt der Plan-Datei.
-Die Arbeitsumgebung (Branch/Worktree) muss vorher via `vc-task-start`
+Die Arbeitsumgebung (Branch/Worktree) muss vorher via `.verdant-gl/scripts/vc-task-start`
 vorbereitet sein — das macht der User außerhalb von Claude.
 
 ## Vorbedingung
@@ -47,7 +47,7 @@ vorbereitet sein — das macht der User außerhalb von Claude.
    - Sonst (Working-Branch): Branch sollte `work` sein.
 
    Bei Abweichung **stoppen** und User darauf hinweisen, dass
-   `vc-task-start <id> [--branch|--worktree]` außerhalb von Claude
+   `.verdant-gl/scripts/vc-task-start <id> [--branch|--worktree]` außerhalb von Claude
    ausgeführt werden muss (und ggf. `cd` in den Worktree). Erst
    weitermachen, wenn der User bestätigt oder die Umgebung stimmt.
 

@@ -216,7 +216,7 @@ Plan-Datei.
    > - **Branch-Empfehlung:** `Working-Branch` (Default `work`),
    >   `--branch` (per-Task-Branch) oder `--worktree` — kurze
    >   Begründung; bei Working-Branch reicht "keine Isolation nötig".
-   > - **vc-task-start-Kommando:** `vc-task-start <id>` mit dem Flag
+   > - **vc-task-start-Kommando:** `.verdant-gl/scripts/vc-task-start <id>` mit dem Flag
    >   passend zur Branch-Empfehlung (`--branch`, `--worktree` oder
    >   ohne Flag bei Working-Branch).
    > - **claude-Kommandozeile:** vollständig, z.B.
@@ -243,7 +243,7 @@ Plan-Datei.
      den "Prompt für Execute-Session"-Block (dieser verbleibt nur in der
      Datei; `/task-execute` liest ihn von dort automatisch ein).
    - Danach drei konkrete Schritte zum Kopieren auflisten:
-     1. `vc-task-start <id>` mit dem Flag passend zur Branch-Empfehlung
+     1. `.verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur Branch-Empfehlung
         (`--branch`, `--worktree` oder ohne Flag bei Working-Branch).
      2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).
      3. `/task-execute <id>` in der neuen Session.
@@ -254,7 +254,7 @@ Plan-Datei.
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
    Nächste Schritte (außerhalb dieser Session):
-     vc-task-start 42 --branch
+     .verdant-gl/scripts/vc-task-start 42 --branch
      claude --model claude-sonnet-4-6 --effort medium
    Dann in der neuen Session:
      /task-execute 42
@@ -277,6 +277,6 @@ Plan-Datei.
 - Der Plan-Agent ist read-only und erstellt nur den Datei-Inhalt; die
   eigentliche `Write`-Operation macht **dieser Skill** (Schritt 6) —
   damit klar ist, was hier passiert.
-- `vc-task-start` ruft der User selbst auf — bewusst außerhalb von
+- `.verdant-gl/scripts/vc-task-start` ruft der User selbst auf — bewusst außerhalb von
   Claude, weil ohnehin die Session gewechselt wird. `/task-execute`
   geht von einer bereits vorbereiteten Arbeitsumgebung aus.
