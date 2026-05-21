@@ -35,6 +35,30 @@ Plan-Datei.
    - Pfad merken als `TASK_PATH`. Slug aus Basename ableiten:
      `<id>-<slug>` → `PLAN_PATH=<dir>/<id>-<slug>.plan.md`.
 
+1b. **Referenzierte Tasks einlesen.**
+
+   Inhalt der Task-Datei nach `#<Zahl>`-Mustern durchsuchen (Regex: `#\d+`).
+   Die eigene Task-ID dabei ausschließen. Für jede gefundene ID:
+
+   - ID auf 4 Stellen zero-padden.
+   - Datei suchen (aktiv und in `done/`):
+
+     ```bash
+     find docs -name "<id>-*.md" -not -name "*.plan.md"
+     ```
+
+   - Gefundene Datei vollständig lesen.
+   - Nicht gefundene ID: Hinweis ausgeben und fragen, ob trotzdem
+     weitergemacht werden soll:
+     > Hinweis: Task #\<id\> nicht gefunden (kein Treffer unter docs/).
+     > Kontext fehlt im Plan. Trotzdem weitermachen? (j/n)
+
+     Bei „n": Abbruch. Bei „j": ohne diese Referenz weitermachen.
+
+   Gelesene Dateien werden im Plan-Agent-Briefing als Sektion
+   **"Referenzierte Tasks"** mitgegeben (jede Datei mit Pfad als Überschrift).
+   Falls keine Referenzen gefunden: Schritt überspringen, ohne Meldung.
+
 2. **Existierenden Plan prüfen.**
 
    - Wenn `PLAN_PATH` existiert: ersten Abschnitt anzeigen und fragen:
@@ -144,6 +168,9 @@ Plan-Datei.
    >
    > **Task-Beschreibung** (Datei: `\<TASK_PATH\>`):
    > \<vollständiger Inhalt der Task-Datei\>
+   >
+   > **Referenzierte Tasks** *(nur wenn Schritt 1b Dateien gefunden hat)*:
+   > \<Inhalt der referenzierten Task-Dateien, je mit Dateipfad als Überschrift\>
    >
    > **Feature-Kontext** *(nur wenn Task unter `docs/features/<name>/`)*:
    > \<Feature-README-Inhalt\>
