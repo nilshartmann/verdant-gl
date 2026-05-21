@@ -87,6 +87,14 @@ vorbereitet sein — das macht der User außerhalb von Claude.
      - `/commit` (Änderungen sind bereits gestaged).
      - `.verdant-gl/scripts/vc-task-finish <id>` zum Archivieren.
 
+   c) Copy+Paste-fertigen Rename-Vorschlag für die Session ausgeben:
+
+   ```
+   /rename #<id>: Umsetzung - <Titel>
+   ```
+
+   `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der Task-Datei).
+
 ## Hinweise
 
 - **Kein Auto-Commit.** Die Änderungen werden am Ende gestaged, aber nicht committed — `/commit` läuft mit User-OK.
