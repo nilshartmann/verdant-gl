@@ -14,7 +14,7 @@ for arg in "$@"; do
   esac
 done
 
-if [[ ! -d "$DEST/.git" ]]; then
+if ! git -C "$DEST" rev-parse --git-dir &>/dev/null; then
   echo "Fehler: kein Git-Repo im aktuellen Verzeichnis ($DEST)." >&2
   echo "Wechsle zuerst in den Projekt-Root." >&2
   exit 1
