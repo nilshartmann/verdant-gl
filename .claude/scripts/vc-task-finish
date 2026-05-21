@@ -87,23 +87,36 @@ fi
 ID_NUM="$((10#$ID))"
 git -C "$REPO_ROOT" add "$DONE_DIR/" "$TASK_DIR/" 2>/dev/null || true
 
-# Subject zusammenbauen: <EXTERN>: archive task (#<id>) oder archive task (#<id>)
-if [[ ${#EXTERN_REFS[@]} -gt 0 ]]; then
-  SUBJECT="${EXTERN_REFS[0]}: archive task (#${ID_NUM})"
-else
-  SUBJECT="archive task (#${ID_NUM})"
-fi
+# HEAD-Commit anzeigen und fragen: amend oder neuer Commit
+HEAD_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
+HEAD_MSG="$(git -C "$REPO_ROOT" log -1 --pretty=%s)"
+echo ""
+echo "HEAD: ${HEAD_SHA} ${HEAD_MSG}"
+echo ""
+printf "Letzten Commit amenden? [a=amend, Enter=neuer Commit]: "
+read -r COMMIT_MODE </dev/tty
 
-# Bei mehreren Extern-Refs: Refs:-Trailer mit den restlichen
-if [[ ${#EXTERN_REFS[@]} -gt 1 ]]; then
-  REST=""
-  for ref in "${EXTERN_REFS[@]:1}"; do
-    [[ -n "$REST" ]] && REST="$REST, "
-    REST="$REST$ref"
-  done
-  git -C "$REPO_ROOT" commit -m "$SUBJECT" -m "Refs: $REST"
+if [[ "$COMMIT_MODE" == "a" || "$COMMIT_MODE" == "A" ]]; then
+  git -C "$REPO_ROOT" commit --amend --no-edit
 else
-  git -C "$REPO_ROOT" commit -m "$SUBJECT"
+  # Subject zusammenbauen: <EXTERN>: archive task (#<id>) oder archive task (#<id>)
+  if [[ ${#EXTERN_REFS[@]} -gt 0 ]]; then
+    SUBJECT="${EXTERN_REFS[0]}: archive task (#${ID_NUM})"
+  else
+    SUBJECT="archive task (#${ID_NUM})"
+  fi
+
+  # Bei mehreren Extern-Refs: Refs:-Trailer mit den restlichen
+  if [[ ${#EXTERN_REFS[@]} -gt 1 ]]; then
+    REST=""
+    for ref in "${EXTERN_REFS[@]:1}"; do
+      [[ -n "$REST" ]] && REST="$REST, "
+      REST="$REST$ref"
+    done
+    git -C "$REPO_ROOT" commit -m "$SUBJECT" -m "Refs: $REST"
+  else
+    git -C "$REPO_ROOT" commit -m "$SUBJECT"
+  fi
 fi
 
 echo ""
