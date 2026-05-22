@@ -60,8 +60,7 @@ vorbereitet sein — das macht der User außerhalb von Claude.
    - Schritte aus `## Plan` der Reihe nach umsetzen.
    - Nach jedem Schritt: Verifikationsbefehl laut Plan/CLAUDE.md
      ausführen.
-   - Nach jedem logischen Schritt: `/commit` vorschlagen — User
-     entscheidet, ob jetzt oder gebündelt.
+   - Nach dem letzten Schritt: `/commit` einmalig vorschlagen.
 
 6. **Bei Unklarheiten anhalten.** Wenn der Plan an einer Stelle vage
    ist oder im Code etwas anders aussieht als im Plan beschrieben:
@@ -70,34 +69,25 @@ vorbereitet sein — das macht der User außerhalb von Claude.
 
 7. **Nach dem letzten Schritt.**
 
-   a) Alle Änderungen stagen:
-
-      ```bash
-      git add -A
-      ```
-
-      Damit sind die von diesem Skill gemachten Änderungen gestaged.
-      Eventuelle spätere Korrekturen landen als unstaged und sind so
-      klar vom ursprünglichen Umsetzungsstand abgrenzbar.
-
-   b) Übersicht zeigen:
+   a) Übersicht zeigen:
    - Geänderte/neue Dateien.
    - Akzeptanzkriterien aus der Task-Datei: erfüllt / offen.
    - Nächste Schritte vorschlagen:
-     - `/commit` (Änderungen sind bereits gestaged).
+     - `/commit`
      - `.verdant-gl/scripts/vc-task-finish <id>` zum Archivieren.
 
-   c) Copy+Paste-fertigen Rename-Vorschlag für die Session ausgeben:
+   b) **Immer, unaufgefordert, als letzten Output** den Rename-Vorschlag ausgeben:
 
    ```
    /rename #<id>: Umsetzung - <Titel>
    ```
 
    `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der Task-Datei).
+   Dieser Block erscheint immer — nicht nur auf Nachfrage.
 
 ## Hinweise
 
-- **Kein Auto-Commit.** Die Änderungen werden am Ende gestaged, aber nicht committed — `/commit` läuft mit User-OK.
+- **Kein Auto-Commit.** Am Ende wird `/commit` vorgeschlagen — der User staged und committet selbst.
 - **Kein Auto-`vc-task-finish`.** Der User entscheidet, wann der Task
   als erledigt gilt.
 - Wenn `/task-execute` ohne vorherigen Plan aufgerufen wird, bricht es

@@ -25,6 +25,6 @@
 
 **Prompt für Execute-Session:**
 
-> Du sollst Task #{{id}} umsetzen. Lies `{{task_path}}` (Ziel) und `{{plan_path}}` (Plan). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: {{verification_command}}. Commit nach jedem logischen Schritt mit `/commit`. Wenn du auf Unklarheiten stößt, halte an und frag den User.
+> Du sollst Task #{{id}} umsetzen. Lies `{{task_path}}` (Ziel) und `{{plan_path}}` (Plan). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: {{verification_command}}. Wenn du auf Unklarheiten stößt, halte an und frag den User. Wenn alle Schritte abgeschlossen sind, schlage `/commit` vor — einmal, am Ende.
 >
 > {{task_specific_hints}}

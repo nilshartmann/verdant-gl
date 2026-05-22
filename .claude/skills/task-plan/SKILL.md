@@ -298,13 +298,14 @@ Plan-Datei.
 
    Diese Warnung erscheint **nur** bei `claude-haiku-4-5`, nicht bei Sonnet oder Opus.
 
-   Danach einen Copy+Paste-fertigen Rename-Vorschlag für die Session ausgeben:
+   **Immer, unaufgefordert, als letzten Output** den Rename-Vorschlag ausgeben:
 
    ```
    /rename #<id>: Plan - <Titel>
    ```
 
    `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der Task-Datei).
+   Dieser Block erscheint immer — nicht nur auf Nachfrage.
 
 ## Hinweise
 
