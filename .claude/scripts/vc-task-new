@@ -152,6 +152,14 @@ if [[ -n "$FEATURE_NAME" ]]; then
     echo "Hinweis: Zuerst 'vc-feature-new \"$FEATURE_NAME\"' aufrufen." >&2
     exit 1
   fi
+  # Extern-Ref aus Feature-README erben, wenn der Task-Titel keine eigene mitbringt
+  if [[ -z "$EXTERN_REFS" ]]; then
+    FEATURE_README="$REPO_ROOT/docs/features/$FEATURE_SLUG/README.md"
+    if [[ -f "$FEATURE_README" ]]; then
+      FEATURE_EXTERN="$(grep -m1 '^\*\*Extern:\*\*' "$FEATURE_README" | sed 's/^\*\*Extern:\*\*[[:space:]]*//')"
+      [[ -n "$FEATURE_EXTERN" ]] && EXTERN_REFS="$FEATURE_EXTERN"
+    fi
+  fi
 else
   TASK_DIR="$REPO_ROOT/docs/tasks"
   mkdir -p "$TASK_DIR"
