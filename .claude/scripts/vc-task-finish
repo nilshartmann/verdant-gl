@@ -3,25 +3,31 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-Usage: vc-task-finish <id>
+Usage: vc-task-finish [--amend] <id>
 
 Archiviert einen Task: verschiebt Task- und Plan-Datei nach done/
 und legt einen Archiv-Commit an. Voraussetzung: keine uncommitteten
 Änderungen. Kein automatischer Merge nach main.
 
 Optionen:
+  --amend      Letzten Commit amenden (ohne Nachfrage).
   -h, --help   Diese Hilfe anzeigen.
 
-Beispiel:
+Beispiele:
   vc-task-finish 42
+  vc-task-finish --amend 42
 EOF
 }
 
 [[ $# -lt 1 ]] && { usage; exit 1; }
 
+AMEND=0
 case "$1" in
   -h|--help) usage; exit 0 ;;
+  --amend) AMEND=1; shift ;;
 esac
+
+[[ $# -lt 1 ]] && { usage; exit 1; }
 
 RAW_ID="$1"
 
@@ -87,18 +93,25 @@ fi
 ID_NUM="$((10#$ID))"
 git -C "$REPO_ROOT" add "$DONE_DIR/" "$TASK_DIR/" 2>/dev/null || true
 
-# HEAD-Commit anzeigen und fragen: amend oder neuer Commit
+# HEAD-Commit anzeigen und ggf. fragen: amend oder neuer Commit
 HEAD_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
 HEAD_MSG="$(git -C "$REPO_ROOT" log -1 --pretty=%s)"
 echo ""
 echo "HEAD: ${HEAD_SHA} ${HEAD_MSG}"
 echo ""
-printf "Letzten Commit amenden? [a=amend, Enter=neuer Commit]: "
-read -r COMMIT_MODE </dev/tty
 
-if [[ "$COMMIT_MODE" == "a" || "$COMMIT_MODE" == "A" ]]; then
+COMMIT_MODE=""
+if [[ "$AMEND" -eq 1 ]]; then
   git -C "$REPO_ROOT" commit --amend --no-edit
 else
+  printf "Letzten Commit amenden? [a=amend, Enter=neuer Commit]: "
+  read -r COMMIT_MODE </dev/tty
+  if [[ "$COMMIT_MODE" == "a" || "$COMMIT_MODE" == "A" ]]; then
+    git -C "$REPO_ROOT" commit --amend --no-edit
+  fi
+fi
+
+if [[ "$AMEND" -ne 1 ]] && [[ "$COMMIT_MODE" != "a" && "$COMMIT_MODE" != "A" ]]; then
   # Subject zusammenbauen: <EXTERN>: archive task (#<id>) oder archive task (#<id>)
   if [[ ${#EXTERN_REFS[@]} -gt 0 ]]; then
     SUBJECT="${EXTERN_REFS[0]}: archive task (#${ID_NUM})"

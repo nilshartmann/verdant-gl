@@ -54,8 +54,8 @@ Reihenfolge bis zur ersten gefundenen ID:
 3. **Working-Branch (`work`) oder anderer Branch ohne ID:**
    - In `docs/tasks/` und `docs/features/*/tasks/` nach `*.plan.md`
      suchen (ohne `done/`). Wenn **genau eine** offene `.plan.md`
-     existiert: deren ID nehmen, kurz bestätigen lassen
-     (`Task #<id> erkannt — fortfahren? (j/n)`).
+     existiert: deren ID automatisch verwenden (kurz ausgeben:
+     `Task #<id> erkannt`).
    - Bei mehreren offenen Plänen: User fragen
      (`Mehrere offene Tasks (#<a>, #<b>, …) — welche ID? `).
    - Bei keinem Plan und keinem ID-Branch: Commit **ohne** Prefix/Suffix.
@@ -91,53 +91,32 @@ Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
 2. **Was committen?**
 
    - **Nur staged**: weiter mit Schritt 3.
-   - **Nur unstaged**: Liste zeigen, fragen:
-     > Diese Dateien stagen und committen? (j/n)
-
-     Bei "j" jede Datei explizit `git add <pfad>` (nicht `git add -A`,
-     nicht `git add .`). **Sensible Pfade ausschließen**: `.env*`,
-     `*credentials*`, `*.pem`, `*.key`, `*.p12`, `*.local.json`,
-     `*.token`. Treffer → warnen, **nicht** stagen, User entscheiden
-     lassen. Bei "n": Abbruch.
-   - **Beides**: Aufschlüsselung zeigen, fragen:
-     > Nur die staged Files committen oder auch unstaged dazu? (s/all)
+   - **Nur unstaged**: **Sensible Pfade prüfen**: `.env*`, `*credentials*`,
+     `*.pem`, `*.key`, `*.p12`, `*.local.json`, `*.token`. Treffer →
+     **Abbruch** mit Warnung (keine Teil-Commits). Sonst jede Datei einzeln
+     stagen (`git add <pfad>`) und kurz ausgeben, was gestaged wurde.
+   - **Beides (staged und unstaged)**: nur staged committen, unstaged
+     bleibt unangetastet. Kurz ausgeben, dass unstaged Dateien
+     übersprungen werden.
 
 3. **Subject formulieren.**
 
    - **Imperativ, knapp** aus `git diff --staged` ableiten — in der
      laut „Projekt-Konfiguration" ermittelten Sprache (Default Englisch).
    - Subject inkl. Prefix/Suffix soll möglichst ≤ 72 Zeichen bleiben.
-     Falls länger: User um kürzere Variante bitten.
+     Falls länger: eigenständig kürzen.
    - Format nach Regeln oben zusammensetzen.
+   - Geplanten Commit-Befehl als Info ausgeben, z.B.:
+     `→ git commit -m "ABC-123: Add watering endpoint (#42)"`
 
-4. **Bestätigen.** Geplanten Befehl zeigen, z.B.:
-
-   ```
-   git commit -m "ABC-123: Add watering endpoint (#42)"
-   ```
-
-   Bei mehreren Extern-Refs mit Trailer:
-
-   ```
-   git commit -m "ABC-123: Add watering endpoint (#42)" -m "Refs: ABC-124, ABC-125"
-   ```
-
-   Fragen:
-   > Commit so anlegen? (j/edit/n)
-
-   - **j**: ausführen.
-   - **edit**: User formuliert das Subject neu, dann Commit mit neuer
-     Version.
-   - **n**: Abbruch ohne Commit.
-
-5. **Commit ausführen.**
+4. **Commit ausführen.**
 
    - **Keine** Hook-Skips (`--no-verify`, `--no-gpg-sign`).
    - **Kein** `--amend`.
    - Bei Hook-Fehler: melden, was schiefging — **kein** automatischer
      erneuter Commit-Versuch.
 
-6. **Bestätigung.**
+5. **Bestätigung.**
 
    > Commit `<short-sha>` angelegt: `<Subject>`
 

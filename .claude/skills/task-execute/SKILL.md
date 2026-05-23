@@ -73,7 +73,11 @@ vorbereitet sein — das macht der User außerhalb von Claude.
    - Akzeptanzkriterien aus der Task-Datei: erfüllt / offen.
    - Nächste Schritte vorschlagen:
      - `/commit`
-     - `.verdant-gl/scripts/vc-task-finish <id>` zum Archivieren.
+     - Nach dem Commit: Task archivieren mit (copy+paste-fertig, mit `!` zum direkten Ausführen):
+       ```
+       ! .verdant-gl/scripts/vc-task-finish --amend <id>
+       ```
+       (nicht-gepaddete ID, z.B. `42` statt `0042`)
 
 8. **Rename-Vorschlag ausgeben.**
 
