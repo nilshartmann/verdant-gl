@@ -95,6 +95,9 @@ Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
      `*.pem`, `*.key`, `*.p12`, `*.local.json`, `*.token`. Treffer →
      **Abbruch** mit Warnung (keine Teil-Commits). Sonst jede Datei einzeln
      stagen (`git add <pfad>`) und kurz ausgeben, was gestaged wurde.
+     **Alle anderen Dateien gehören in den Commit** — auch `.plan.md`,
+     Task-Dateien und andere Projekt-Dateien. Keine eigenen Ausschluss-Regeln
+     erfinden.
    - **Beides (staged und unstaged)**: nur staged committen, unstaged
      bleibt unangetastet. Kurz ausgeben, dass unstaged Dateien
      übersprungen werden.

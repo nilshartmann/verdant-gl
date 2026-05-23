@@ -37,8 +37,12 @@ Plan-Datei.
 
 1a. **Task-Inhalt anzeigen und bestätigen.**
 
-   Den vollständigen Inhalt der Task-Datei im Chat ausgeben. Danach
-   fragen:
+   Task-Datei mit dem `Read`-Tool einlesen und den **rohen Dateiinhalt
+   unverändert** im Chat ausgeben — als Markdown-Fenced-Block mit
+   ` ```markdown `. Kein Umformulieren, keine Zusammenfassung,
+   kein Weglassen.
+
+   Danach fragen:
 
    > Soll ich jetzt mit Klärung und Planung für Task #\<id\> beginnen? (j/n)
 
@@ -274,12 +278,11 @@ Plan-Datei.
 7. **Im Chat zusammenfassen.**
 
    - Pfad der erzeugten Datei nennen.
-   - Den `## Handoff`-Abschnitt aus der Plan-Datei ausgeben — **ohne**
-     den "Prompt für Execute-Session"-Block (dieser verbleibt nur in der
+   - Den `## Handoff`-Abschnitt **nicht** ausgeben (verbleibt nur in der
      Datei; `/task-execute` liest ihn von dort automatisch ein).
-   - Danach drei konkrete Schritte zum Kopieren auflisten:
-     1. `.verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur Branch-Empfehlung
-        (`--branch`, `--worktree` oder ohne Flag bei Working-Branch).
+   - Drei konkrete Schritte auflisten — das `vc-task-start`-Kommando mit
+     `!`-Prefix damit es direkt aus der Claude-Code-Session ausgeführt werden kann:
+     1. `! .verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur Branch-Empfehlung.
      2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).
      3. `/task-execute <id>` in der neuen Session.
 
@@ -289,15 +292,14 @@ Plan-Datei.
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
    Nächste Schritte (außerhalb dieser Session):
-     .verdant-gl/scripts/vc-task-start 42 --branch
+   ! .verdant-gl/scripts/vc-task-start 42 --branch
      claude --model claude-sonnet-4-6 --effort medium
    Dann in der neuen Session:
      /task-execute 42
    ```
 
-   Falls das im Handoff gewählte Modell `claude-haiku-4-5` ist, direkt nach dem
-   Handoff-Block und vor den Nächsten Schritten eine deutlich abgesetzte Warnung
-   ausgeben:
+   Falls das im Handoff gewählte Modell `claude-haiku-4-5` ist, vor den
+   Nächsten Schritten eine deutlich abgesetzte Warnung ausgeben:
 
    > **WARNUNG — kein `auto` Permission-Mode:** Das gewählte Modell
    > `claude-haiku-4-5` unterstützt den `auto` Permission-Mode in Claude Code
