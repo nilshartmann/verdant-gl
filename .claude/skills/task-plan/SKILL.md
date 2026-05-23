@@ -35,6 +35,15 @@ Plan-Datei.
    - Pfad merken als `TASK_PATH`. Slug aus Basename ableiten:
      `<id>-<slug>` → `PLAN_PATH=<dir>/<id>-<slug>.plan.md`.
 
+1a. **Task-Inhalt anzeigen und bestätigen.**
+
+   Den vollständigen Inhalt der Task-Datei im Chat ausgeben. Danach
+   fragen:
+
+   > Soll ich jetzt mit Klärung und Planung für Task #\<id\> beginnen? (j/n)
+
+   Bei „n": Abbruch. Bei „j": mit Schritt 1b weitermachen.
+
 1b. **Referenzierte Tasks einlesen.**
 
    Inhalt der Task-Datei nach `#<Zahl>`-Mustern durchsuchen (Regex: `#\d+`).
@@ -219,9 +228,8 @@ Plan-Datei.
    > Ausführungsmodell erheblich — die anspruchsvolle Denkarbeit ist
    > dann hier in der Planung bereits geleistet. Wähle deshalb im
    > Zweifel das **günstigere** Modell und die **niedrigere** Effort-Stufe;
-   > eine Hochstufung musst du im **Grund** mit einer konkreten,
-   > unvermeidbaren Ausführungs-Schwierigkeit rechtfertigen (z.B. „Plan
-   > lässt eine Design-Entscheidung bewusst offen, die erst beim
+   > Opus wählen erfordert eine konkrete, unvermeidbare Ausführungs-Schwierigkeit
+   > (z.B. „Plan lässt eine Design-Entscheidung bewusst offen, die erst beim
    > Implementieren am Code fallen kann" oder „erfordert nicht-lokales
    > Refactoring über viele Dateien"). „Task ist fachlich komplex" ist
    > **keine** gültige Begründung, wenn der Plan die Schritte eindeutig
@@ -236,10 +244,10 @@ Plan-Datei.
    >   wieder Permission-Prompts erscheinen, und wer das vermeiden will stattdessen
    >   `claude-sonnet-4-6` verwenden soll.
    > - **Effort:** `high`, `medium` oder `low`.
-   > - **Grund:** 1–2 Sätze nach obigem Bewertungsmaßstab — warum die
-   >   Rest-Schwierigkeit der Ausführung *mit diesem Plan* genau dieses
-   >   Modell/Effort verlangt; bei Hochstufung die konkrete Schwierigkeit
-   >   benennen.
+   > - **Grund:** Nur bei Wahl von `claude-opus-4-7` — füge direkt nach der
+   >   `**Modell:**`-Zeile einen Satz ein, der die konkrete Ausführungs-Schwierigkeit
+   >   benennt, die Opus gegenüber Sonnet erfordert. Bei Sonnet oder Haiku: kein
+   >   Grund-Feld ausgeben.
    > - **Branch-Empfehlung:** `Working-Branch` (Default `work`),
    >   `--branch` (per-Task-Branch) oder `--worktree` — kurze
    >   Begründung; bei Working-Branch reicht "keine Isolation nötig".
@@ -298,14 +306,16 @@ Plan-Datei.
 
    Diese Warnung erscheint **nur** bei `claude-haiku-4-5`, nicht bei Sonnet oder Opus.
 
-   **Immer, unaufgefordert, als letzten Output** den Rename-Vorschlag ausgeben:
+8. **Rename-Vorschlag ausgeben.**
+
+   Immer, unaufgefordert, als allerletzten Output der Session:
 
    ```
    /rename #<id>: Plan - <Titel>
    ```
 
    `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der Task-Datei).
-   Dieser Block erscheint immer — nicht nur auf Nachfrage.
+   Dieser Schritt darf nicht ausgelassen werden.
 
 ## Hinweise
 

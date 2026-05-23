@@ -2,7 +2,6 @@
 
 **Modell:** {{model}}
 **Effort:** {{effort}}
-**Grund:** {{rationale}}
 **Branch-Empfehlung:** {{branch_recommendation}}
 
 **Arbeitsumgebung vorbereiten** (außerhalb von Claude):

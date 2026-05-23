@@ -67,23 +67,24 @@ vorbereitet sein — das macht der User außerhalb von Claude.
    **stoppen, User fragen**, nicht raten. Plan kann mit `/tapwdsk-plan
    <id>` neu erstellt werden.
 
-7. **Nach dem letzten Schritt.**
+7. **Nach dem letzten Schritt — Übersicht zeigen.**
 
-   a) Übersicht zeigen:
    - Geänderte/neue Dateien.
    - Akzeptanzkriterien aus der Task-Datei: erfüllt / offen.
    - Nächste Schritte vorschlagen:
      - `/commit`
      - `.verdant-gl/scripts/vc-task-finish <id>` zum Archivieren.
 
-   b) **Immer, unaufgefordert, als letzten Output** den Rename-Vorschlag ausgeben:
+8. **Rename-Vorschlag ausgeben.**
+
+   Immer, unaufgefordert, als allerletzten Output der Session:
 
    ```
    /rename #<id>: Umsetzung - <Titel>
    ```
 
    `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der Task-Datei).
-   Dieser Block erscheint immer — nicht nur auf Nachfrage.
+   Dieser Schritt darf nicht ausgelassen werden.
 
 ## Hinweise
 
