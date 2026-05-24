@@ -275,22 +275,39 @@ Plan-Datei.
    Den Agenten-Output **unverändert** in `PLAN_PATH` schreiben
    (`Write`-Tool).
 
-7. **Im Chat zusammenfassen.**
+7. **Im Chat zusammenfassen und Branch-Entscheidung klären.**
 
    - Pfad der erzeugten Datei nennen.
    - Den `## Handoff`-Abschnitt **nicht** ausgeben (verbleibt nur in der
      Datei; `/task-execute` liest ihn von dort automatisch ein).
-   - Drei konkrete Schritte auflisten — das `vc-task-start`-Kommando mit
-     `!`-Prefix damit es direkt aus der Claude-Code-Session ausgeführt werden kann:
-     1. `! .verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur Branch-Empfehlung.
+   - Branch-Empfehlung und deren Begründung aus dem `## Handoff`-Abschnitt
+     extrahieren. Im Freitext die Empfehlung aussprechen und fragen, ob der
+     Task auf einem eigenen Branch (`--branch`), Worktree (`--worktree`) oder
+     direkt auf dem Working-Branch (kein Flag) abgearbeitet werden soll.
+     Beispiel:
+
+     ```
+     Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
+
+     Der Plan-Agent empfiehlt Working-Branch (keine Isolation nötig).
+     Soll der Task auf einem eigenen Branch (--branch), Worktree (--worktree)
+     oder auf dem Working-Branch (kein Flag) laufen?
+     ```
+
+   - Auf Antwort warten.
+   - Falls die gewählte Option von der Empfehlung im Plan abweicht:
+     `**Branch-Empfehlung:**`- und `**vc-task-start-Kommando:**`-Zeile in
+     `PLAN_PATH` mit dem Edit-Tool entsprechend aktualisieren.
+   - Danach drei konkrete Schritte ausgeben — das `vc-task-start`-Kommando
+     mit `!`-Prefix damit es direkt aus der Claude-Code-Session ausgeführt
+     werden kann:
+     1. `! .verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur gewählten Option.
      2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).
      3. `/task-execute <id>` in der neuen Session.
 
-   Format-Beispiel (bei Branch-Empfehlung `--branch`):
+   Format-Beispiel (bei Wahl `--branch`):
 
    ```
-   Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
-
    Nächste Schritte (außerhalb dieser Session):
    ! .verdant-gl/scripts/vc-task-start 42 --branch
      claude --model claude-sonnet-4-6 --effort medium
