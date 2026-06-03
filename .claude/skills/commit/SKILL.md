@@ -51,11 +51,13 @@ Reihenfolge bis zur ersten gefundenen ID:
 1. **Argument `$ARGUMENTS`** — wenn nicht leer und numerisch, verwenden.
 2. **Branch-Name** — `git rev-parse --abbrev-ref HEAD`:
    - Schema `task/<id>-<slug>` → `<id>` extrahieren.
-3. **Working-Branch (`work`) oder anderer Branch ohne ID:**
+3. **Working-Branch (`work`), `main`/`single`-Strategie oder anderer
+   Branch ohne ID:**
    - In `docs/tasks/` und `docs/features/*/tasks/` nach `*.plan.md`
      suchen (ohne `done/`). Wenn **genau eine** offene `.plan.md`
      existiert: deren ID automatisch verwenden (kurz ausgeben:
-     `Task #<id> erkannt`).
+     `Task #<id> erkannt`). Das deckt auch die Branch-Strategie `single`
+     ab, bei der direkt auf `main` o.ä. committet wird.
    - Bei mehreren offenen Plänen: User fragen
      (`Mehrere offene Tasks (#<a>, #<b>, …) — welche ID? `).
    - Bei keinem Plan und keinem ID-Branch: Commit **ohne** Prefix/Suffix.

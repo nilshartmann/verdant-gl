@@ -155,6 +155,11 @@ Plan-Datei.
      vorhanden) — Vorlage für den Handoff-Abschnitt.
    - `.verdant-gl/templates/planning-hints.md` — falls vorhanden, als
      projektspezifische Planungshinweise einlesen; sonst überspringen.
+   - `.verdant-gl/templates/config.local.md` — falls vorhanden, die Zeile
+     `Branch-Strategie:` lesen. Wert `single` → **Branch-Strategie
+     `single`** merken; alles andere oder Datei fehlt → `work` (Default).
+     Die Strategie steuert Schritt 5 (Agent-Briefing) und Schritt 7
+     (Branch-Entscheidung).
 
 4b. **Klärungsphase (falls planning-hints.md eine vorschreibt).**
 
@@ -225,6 +230,10 @@ Plan-Datei.
    >
    > **2. `## Handoff`** — nach dem Format aus `.verdant-gl/templates/handoff.md`.
    >
+   > **Branch-Strategie dieses Projekts:** \<`work` oder `single`, aus Schritt 4\>.
+   > Bei `single` entfallen im Handoff die `**Branch-Empfehlung:**`-Zeile und
+   > der gesamte "Arbeitsumgebung vorbereiten"-Block (siehe unten).
+   >
    > **Modellwahl — Bewertungsmaßstab:** Bewerte **nicht** die abstrakte
    > Schwierigkeit der Task, sondern die *Rest-Schwierigkeit der
    > Ausführung gegeben diesen Plan*. Ein guter, detaillierter
@@ -252,12 +261,17 @@ Plan-Datei.
    >   `**Modell:**`-Zeile einen Satz ein, der die konkrete Ausführungs-Schwierigkeit
    >   benennt, die Opus gegenüber Sonnet erfordert. Bei Sonnet oder Haiku: kein
    >   Grund-Feld ausgeben.
-   > - **Branch-Empfehlung:** `Working-Branch` (Default `work`),
-   >   `--branch` (per-Task-Branch) oder `--worktree` — kurze
-   >   Begründung; bei Working-Branch reicht "keine Isolation nötig".
-   > - **vc-task-start-Kommando:** `.verdant-gl/scripts/vc-task-start <id>` mit dem Flag
-   >   passend zur Branch-Empfehlung (`--branch`, `--worktree` oder
-   >   ohne Flag bei Working-Branch).
+   > - **Branch-Empfehlung:** *(nur bei Strategie `work`)* `Working-Branch`
+   >   (Default `work`), `--branch` (per-Task-Branch) oder `--worktree` —
+   >   kurze Begründung; bei Working-Branch reicht "keine Isolation nötig".
+   >   **Bei Strategie `single` diese Zeile komplett weglassen** — gearbeitet
+   >   wird auf dem aktuellen Branch, keine Isolation.
+   > - **vc-task-start-Kommando:** *(nur bei Strategie `work`)*
+   >   `.verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur
+   >   Branch-Empfehlung (`--branch`, `--worktree` oder ohne Flag bei
+   >   Working-Branch). **Bei Strategie `single` den gesamten
+   >   "Arbeitsumgebung vorbereiten"-Block samt `vc-task-start`-Kommando
+   >   weglassen.**
    > - **claude-Kommandozeile:** vollständig, z.B.
    >   `claude --model claude-sonnet-4-6 --effort medium`. Modell **und**
    >   Effort müssen enthalten sein.
@@ -275,9 +289,8 @@ Plan-Datei.
    Den Agenten-Output **unverändert** in `PLAN_PATH` schreiben
    (`Write`-Tool).
 
-7. **Im Chat zusammenfassen und Branch-Entscheidung klären.**
+7. **Branch-Entscheidung klären** *(nur bei Strategie `work`)*.
 
-   - Pfad der erzeugten Datei nennen.
    - Den `## Handoff`-Abschnitt **nicht** ausgeben (verbleibt nur in der
      Datei; `/task-execute` liest ihn von dort automatisch ein).
    - Branch-Empfehlung und deren Begründung aus dem `## Handoff`-Abschnitt
@@ -287,8 +300,6 @@ Plan-Datei.
      Beispiel:
 
      ```
-     Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
-
      Der Plan-Agent empfiehlt Working-Branch (keine Isolation nötig).
      Soll der Task auf einem eigenen Branch (--branch), Worktree (--worktree)
      oder auf dem Working-Branch (kein Flag) laufen?
@@ -298,18 +309,56 @@ Plan-Datei.
    - Falls die gewählte Option von der Empfehlung im Plan abweicht:
      `**Branch-Empfehlung:**`- und `**vc-task-start-Kommando:**`-Zeile in
      `PLAN_PATH` mit dem Edit-Tool entsprechend aktualisieren.
-   - Danach drei konkrete Schritte ausgeben — das `vc-task-start`-Kommando
-     mit `!`-Prefix damit es direkt aus der Claude-Code-Session ausgeführt
-     werden kann:
-     1. `! .verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur gewählten Option.
-     2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).
-     3. `/task-execute <id>` in der neuen Session.
 
-   Format-Beispiel (bei Wahl `--branch`):
+   **Bei Strategie `single` diesen Schritt komplett überspringen** — es wird
+   auf dem aktuellen Branch gearbeitet, es gibt keine Branch-Empfehlung und
+   keine Abfrage. Direkt zu Schritt 8.
+
+8. **Schluss-Ausgabe.**
+
+   Als finalen Output der Session genau in dieser Reihenfolge ausgeben:
+
+   1. **Rename-Vorschlag** (immer, unaufgefordert, als erste Zeile):
+
+      ```
+      /rename #<id>: Plan - <Titel>
+      ```
+
+      `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der
+      Task-Datei). Dieser Schritt darf nicht ausgelassen werden.
+
+   2. **`Plan erstellt: <PLAN_PATH>`** — Pfad der erzeugten Datei.
+
+   3. **Nächste Schritte** mit `!`-Prefix beim `vc-task-start`-Kommando, damit
+      es direkt aus der Claude-Code-Session ausgeführt werden kann:
+      1. `! .verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur
+         gewählten Option — **nur bei Strategie `work`**. Bei `single`
+         entfällt diese Zeile.
+      2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).
+      3. `/task-execute <id>` in der neuen Session.
+
+   Format-Beispiel bei Strategie `work` (Wahl `--branch`):
 
    ```
+   /rename #42: Plan - Watering-Endpoint hinzufügen
+
+   Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
+
    Nächste Schritte (außerhalb dieser Session):
    ! .verdant-gl/scripts/vc-task-start 42 --branch
+     claude --model claude-sonnet-4-6 --effort medium
+   Dann in der neuen Session:
+     /task-execute 42
+   ```
+
+   Format-Beispiel bei Strategie `single` (kein `vc-task-start`):
+
+   ```
+   /rename #42: Plan - Watering-Endpoint hinzufügen
+
+   Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
+
+   Nächste Schritte (außerhalb dieser Session):
      claude --model claude-sonnet-4-6 --effort medium
    Dann in der neuen Session:
      /task-execute 42
@@ -324,17 +373,6 @@ Plan-Datei.
    > vermeiden will, startet die Session stattdessen mit `claude-sonnet-4-6`.
 
    Diese Warnung erscheint **nur** bei `claude-haiku-4-5`, nicht bei Sonnet oder Opus.
-
-8. **Rename-Vorschlag ausgeben.**
-
-   Immer, unaufgefordert, als allerletzten Output der Session:
-
-   ```
-   /rename #<id>: Plan - <Titel>
-   ```
-
-   `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der Task-Datei).
-   Dieser Schritt darf nicht ausgelassen werden.
 
 ## Hinweise
 

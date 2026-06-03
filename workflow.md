@@ -46,8 +46,9 @@ abgeleitet.
    Warnung — Haiku 4.5 unterstützt den `auto` Permission-Mode nicht, die
    Execute-Session zeigt dann Permission-Prompts. Alternativ: `claude-sonnet-4-6`.
 4. **Execute-Session** in neuer Claude-Instanz gemäß Handoff:
-   `/task-execute <id>` → ruft `vc-task-start` mit dem empfohlenen
-   Branch-Modus auf und arbeitet die Schritte ab.
+   bei Strategie `work` vorher `vc-task-start <id>` (außerhalb Claude)
+   mit dem empfohlenen Branch-Modus; bei `single` entfällt das.
+   `/task-execute <id>` lädt dann den Plan und arbeitet die Schritte ab.
 5. **Committen**: `/commit` → Commit mit Prefix `#<id>: <Subject>`
    (englisch, Imperativ).
 6. **Doku-Drift** (optional): `/docs-update` → schlägt Edits an
@@ -75,7 +76,23 @@ abgeleitet.
 | `vc-task-finish <id>` | Task archivieren |
 | `vc-feature-new "<name>"` | Feature-Ordner anlegen |
 
-## Branch-Modelle
+## Branch-Strategie
+
+Pro Projekt konfigurierbar über `.verdant-gl/templates/config.local.md`
+(Zeile `Branch-Strategie: single|work`, vom Sync ausgenommen; als
+Startpunkt `config.local.md.example` dorthin kopieren). Default ohne
+Datei: `work`.
+
+### `single` — alles auf einem Branch
+
+Tasks werden auf dem **aktuellen Branch** abgearbeitet (typisch `main`
+oder ein einzelner Dev-Branch). Kein separater `work`-Branch, keine
+Per-Task-Isolation. `/task-plan` lässt Branch-Empfehlung und -Abfrage
+weg, der Handoff enthält keinen `vc-task-start`-Aufruf, und
+`/task-execute` überspringt die Branch-Verifikation. `vc-task-start`
+wird nicht gebraucht.
+
+### `work` — Working-Branch-Modell
 
 Der Plan-Agent empfiehlt im `## Handoff` einen Modus; `vc-task-start`
 setzt ihn um:
@@ -88,6 +105,9 @@ setzt ihn um:
 Empfohlenes Setup: Haupt-Repo bleibt auf `main` (für `vc-task-new`
 und Plan-Sessions), `work` läuft in einem Worktree daneben — beide
 Claude-Instanzen können parallel offen bleiben.
+
+Ein explizites `--branch`/`--worktree` an `vc-task-start` überschreibt
+die Strategie auch in einem `single`-Projekt (One-off-Isolation).
 
 ## Konventionen
 

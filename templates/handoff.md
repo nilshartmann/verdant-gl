@@ -4,6 +4,8 @@
 **Effort:** {{effort}}
 **Branch-Empfehlung:** {{branch_recommendation}}
 
+> Die `**Branch-Empfehlung:**`-Zeile und der folgende "Arbeitsumgebung vorbereiten"-Block gelten nur für Branch-Strategie `work`. Bei Strategie `single` (`.verdant-gl/templates/config.local.md`) entfallen beide — gearbeitet wird auf dem aktuellen Branch.
+
 **Arbeitsumgebung vorbereiten** (außerhalb von Claude):
 
 ```

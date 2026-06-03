@@ -41,7 +41,7 @@
 | Status-Tracking | Ordner-basiert (`done/` für erledigt) | Keine Frontmatter-Pflege, visuell durch `ls` |
 | `ideas/`-Trichter | weg | Solo-Setup, schärfen geht von Hand |
 | Features | Optional, als Ordner mit `README.md` + eigenem `tasks/`-Unterordner | Lockere Klammer, kein eigener Skill |
-| Branching | Working-Branch `work` als Default, Per-Task-Branch optional, Worktree optional | Reduziert Overhead bei Solo |
+| Branching | Pro Projekt wählbare Branch-Strategie (`.verdant-gl/templates/config.local.md`): `work` (Default — Working-Branch `work`, Per-Task-Branch/Worktree optional) oder `single` (alles auf dem aktuellen Branch) | `work` reduziert Overhead bei Solo; `single` für Projekte, die nur einen Branch nutzen, ohne Branch-Mechanik |
 | Merge nach main | Manuell, kein Skript | Kein MR-Zwang, du entscheidest |
 | Skill-Anzahl | 4 Skills | `/task-plan`, `/task-execute`, `/commit`, `/docs-update` |
 | Mechanik | 5 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new` |
@@ -123,17 +123,20 @@ echtes-projekt/
    - Falls Task in Feature-Ordner: `README.md` des Features
    - `CLAUDE.md` des Projekts (Build-Befehle, Konventionen)
    - `.verdant-gl/templates/handoff.md` (Vorlage für Handoff-Block, ggf. `.local.md`-Override)
-4. Plan-Agent (`subagent_type: Plan`) briefen: schreib `## Plan` und `## Handoff` in die Datei `docs/.../<id>-<slug>.plan.md`.
-5. Am Ende: kopier-fertigen Block ausgeben für den User. `vc-task-start` läuft bewusst außerhalb von Claude (Session wird ohnehin gewechselt). Flag zu `vc-task-start` ergibt sich aus der Branch-Empfehlung; Modell und Effort kommen aus dem Handoff (Beispiel):
+4. Plan-Agent (`subagent_type: Plan`) briefen: schreib `## Plan` und `## Handoff` in die Datei `docs/.../<id>-<slug>.plan.md`. Bei Branch-Strategie `single` (siehe `config.local.md`) entfallen Branch-Empfehlung und `vc-task-start`-Block im Handoff.
+5. Am Ende: kopier-fertigen Block ausgeben für den User — in fester Reihenfolge: zuerst der Rename-Vorschlag, dann `Plan erstellt: …`, dann die nächsten Schritte. `vc-task-start` läuft bewusst außerhalb von Claude (Session wird ohnehin gewechselt) und erscheint **nur bei Strategie `work`**; Flag ergibt sich aus der Branch-Empfehlung. Modell und Effort kommen aus dem Handoff (Beispiel `work`):
    ```
+   /rename #42: Plan - Watering-Endpoint hinzufügen
+
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
    Nächste Schritte (außerhalb dieser Session):
      vc-task-start 42 --branch
-     claude --model sonnet-4.6 --effort medium
+     claude --model claude-sonnet-4-6 --effort medium
    Dann in der neuen Session:
      /task-execute 42
    ```
+   Bei Strategie `single` fehlt die `vc-task-start`-Zeile.
 
 **Format der `.plan.md`-Datei:**
 
@@ -171,7 +174,7 @@ claude --model sonnet-4.6 --effort medium
 **Ablauf:**
 
 1. `<id>-<slug>.plan.md` finden und lesen.
-2. Branch-Empfehlung aus `## Handoff` extrahieren und mit dem aktuellen Branch/Worktree abgleichen. Bei Abweichung: stoppen und User auf manuelles `vc-task-start <id> [--branch|--worktree]` hinweisen — der Skill ruft das Script bewusst nicht selbst auf, weil der User ohnehin die Session wechselt.
+2. Bei Branch-Strategie `work`: Branch-Empfehlung aus `## Handoff` extrahieren und mit dem aktuellen Branch/Worktree abgleichen. Bei Abweichung: stoppen und User auf manuelles `vc-task-start <id> [--branch|--worktree]` hinweisen — der Skill ruft das Script bewusst nicht selbst auf, weil der User ohnehin die Session wechselt. Bei Strategie `single` (oder fehlender Branch-Empfehlung) diesen Abgleich überspringen — gearbeitet wird auf dem aktuellen Branch.
 3. Den `Prompt für Execute-Session`-Abschnitt aus `## Handoff` extrahieren und als eigene Operating-Anweisung anwenden — d.h. die Session arbeitet ab jetzt nach diesem Prompt.
 4. Schritte aus `## Plan` der Reihe nach umsetzen, Verifikation laut CLAUDE.md, Commits via `/commit`.
 
@@ -228,9 +231,9 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 
 **Funktion:**
 1. Task-Datei zur ID finden.
-2. Ohne Flag: `git switch work` (Branch `work` von `main` erstellen falls noch nicht da).
-3. Mit `--branch`: `git switch -c task/<id>-<slug>` (oder `git switch` falls schon existiert), abgezweigt von `work`.
-4. Mit `--worktree`: `git worktree add ../<reponame>-worktrees/task/<id>-<slug> task/<id>-<slug>` (Branch wird mit angelegt).
+2. Ohne Flag: Branch-Strategie aus `.verdant-gl/templates/config.local.md` (Zeile `Branch-Strategie:`) lesen. Bei `single`: kein Branch-Wechsel — aktuellen Branch anzeigen und auf `/task-execute <id>` verweisen. Bei `work` (Default): `git switch work` (Branch `work` von `main` erstellen falls noch nicht da).
+3. Mit `--branch`: `git switch -c task/<id>-<slug>` (oder `git switch` falls schon existiert), abgezweigt von `work`. Überschreibt die Strategie.
+4. Mit `--worktree`: `git worktree add ../<reponame>-worktrees/task/<id>-<slug> task/<id>-<slug>` (Branch wird mit angelegt). Überschreibt die Strategie.
 5. Kopier-fertige nächste Schritte ausgeben (z.B. `cd ...`, `/task-execute <id>`).
 
 ### `vc-task-finish <id>`
@@ -342,6 +345,19 @@ vom Sync ausgenommen ist und allein vom Skill gelesen wird. Steuert
 Commit-Sprache (Default Englisch) und optional Single-Line-only. Bewusst
 Freitext statt Key-Value-Format — kein zusätzlicher Parser, konsistent
 mit `planning-hints.md`.
+
+### `templates/config.local.md.example`
+
+Beispiel-Konfiguration für die **Branch-Strategie**. Mitgeliefert (synct,
+da nicht auf `.local.md` endend); der Nutzer kopiert sie zu
+`config.local.md`, das vom Sync ausgenommen ist. Anders als
+`commit.local.md` wird sie von **drei** Stellen gelesen: dem Bash-Script
+`vc-task-start` sowie den Skills `/task-plan` und `/task-execute`. Weil
+Bash mitliest, ist hier **eine Key-Value-Zeile** (`Branch-Strategie:
+single|work`) der operative Teil — bewusste Abweichung vom reinen
+Freitext bei `commit.local.md`, damit `vc-task-start` ohne fragilen
+Prosa-Match parsen kann. Default ohne Datei/Schlüssel: `work`
+(abwärtskompatibel).
 
 ---
 

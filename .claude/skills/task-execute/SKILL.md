@@ -10,8 +10,10 @@ und arbeitet den `## Plan`-Abschnitt der Reihe nach ab.
 
 **Wo ausführen:** in einer neuen Claude-Session, gestartet mit dem
 `claude`-Kommando aus dem `## Handoff`-Abschnitt der Plan-Datei.
-Die Arbeitsumgebung (Branch/Worktree) muss vorher via `.verdant-gl/scripts/vc-task-start`
-vorbereitet sein — das macht der User außerhalb von Claude.
+Bei Branch-Strategie `work` muss die Arbeitsumgebung (Branch/Worktree)
+vorher via `.verdant-gl/scripts/vc-task-start` vorbereitet sein — das macht
+der User außerhalb von Claude. Bei Strategie `single` entfällt das: es
+wird auf dem aktuellen Branch gearbeitet.
 
 ## Vorbedingung
 
@@ -37,9 +39,16 @@ vorbereitet sein — das macht der User außerhalb von Claude.
 
 3. **Arbeitsumgebung prüfen.**
 
-   Aus dem `## Handoff`-Abschnitt die Zeile `**Branch-Empfehlung:** …`
-   lesen. Aktuellen Branch (`git rev-parse --abbrev-ref HEAD`) mit der
-   Empfehlung vergleichen:
+   Zuerst `.verdant-gl/templates/config.local.md` lesen, falls vorhanden,
+   und die Zeile `Branch-Strategie:` auswerten.
+
+   **Bei Strategie `single`** (oder wenn der Handoff keine
+   `**Branch-Empfehlung:**`-Zeile enthält): diesen Schritt **überspringen**
+   — gearbeitet wird auf dem aktuellen Branch, keine Verifikation nötig.
+
+   **Bei Strategie `work`** (Default): aus dem `## Handoff`-Abschnitt die
+   Zeile `**Branch-Empfehlung:** …` lesen. Aktuellen Branch
+   (`git rev-parse --abbrev-ref HEAD`) mit der Empfehlung vergleichen:
    - Empfehlung enthält `--worktree`: Pfad sollte
      `~/develop/<repo>-worktrees/task/<id>-…` sein und der Branch
      `task/<id>-…`.

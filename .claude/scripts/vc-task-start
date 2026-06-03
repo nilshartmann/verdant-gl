@@ -5,10 +5,15 @@ usage() {
   cat >&2 <<'EOF'
 Usage: vc-task-start <id> [--branch|--worktree]
 
-Bereitet die Arbeitsumgebung für einen Task vor. Default: wechselt
-auf den Working-Branch 'work' (legt ihn an, falls nicht vorhanden).
+Bereitet die Arbeitsumgebung für einen Task vor. Ohne Flag richtet sich
+das Verhalten nach der Branch-Strategie aus
+.verdant-gl/templates/config.local.md:
+  Strategie 'work' (Default): wechselt auf den Working-Branch 'work'
+    (legt ihn an, falls nicht vorhanden).
+  Strategie 'single': kein Branch-Wechsel — du arbeitest auf dem
+    aktuellen Branch. vc-task-start wird hier nicht gebraucht.
 
-Optionen:
+Optionen (überschreiben die Strategie):
   --branch     Eigenen Branch 'task/<id>-<slug>' von 'work' anlegen.
   --worktree   Eigenen Worktree unter ~/develop/<repo>-worktrees/ anlegen.
   -h, --help   Diese Hilfe anzeigen.
@@ -29,7 +34,7 @@ esac
 RAW_ID="$1"
 shift
 
-MODE="work"  # default
+MODE=""  # leer = kein explizites Flag → später aus Branch-Strategie ableiten
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --branch)   MODE="branch"; shift ;;
@@ -66,7 +71,32 @@ SLUG="${TASK_BASENAME#${ID}-}"
 BRANCH_NAME="task/${ID}-${SLUG}"
 REPO_NAME="$(basename "$REPO_ROOT")"
 
+# Branch-Strategie aus Config lesen (nur relevant, wenn kein Flag gesetzt wurde).
+# Operative Zeile: 'Branch-Strategie: single' oder 'Branch-Strategie: work'.
+if [[ -z "$MODE" ]]; then
+  STRATEGY="work"
+  CONFIG_FILE="$REPO_ROOT/.verdant-gl/templates/config.local.md"
+  if [[ -f "$CONFIG_FILE" ]]; then
+    val="$(grep -iE '^[[:space:]]*Branch-Strategie:' "$CONFIG_FILE" | head -n1 \
+      | sed -E 's/^[^:]*:[[:space:]]*//' | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+    [[ "$val" == "single" ]] && STRATEGY="single"
+  fi
+  if [[ "$STRATEGY" == "single" ]]; then
+    MODE="single"
+  else
+    MODE="work"
+  fi
+fi
+
 case "$MODE" in
+  single)
+    CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+    echo "Branch-Strategie 'single' — kein Branch-Wechsel."
+    echo "Du arbeitest auf Branch '$CURRENT_BRANCH'."
+    echo ""
+    echo "Nächster Schritt: /task-execute $ID"
+    ;;
+
   work)
     # Working-Branch `work` sicherstellen
     if git show-ref --verify --quiet "refs/heads/work"; then
