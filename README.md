@@ -235,7 +235,7 @@ beim `install.sh`-Sync **nicht** überschrieben.
 | `task.md` | Vorlage für neue Task-Dateien, wird von `vc-task-new` befüllt | `task.local.md` |
 | `feature-README.md` | Vorlage für Feature-Ordner, wird von `vc-feature-new` angelegt | `feature-README.local.md` |
 | `handoff.md` | Struktur des `## Handoff`-Abschnitts, den der Plan-Agent schreibt | `handoff.local.md` |
-| `planning-hints.md` | Projektspezifische Planungshinweise für den Plan-Agenten — wird von `/task-plan` eingelesen, falls vorhanden; **nicht** von verdant-gl mitgeliefert, sondern manuell angelegt | — |
+| `planning-hints.local.md.example` | Beispiel für projektspezifische Planungshinweise an den Plan-Agenten — zu `planning-hints.local.md` kopieren und anpassen; nur Letztere wird von `/task-plan` eingelesen, falls vorhanden | `planning-hints.local.md` |
 | `commit.local.md.example` | Beispiel-Konfiguration für `/commit` (Sprache, Single-Line-only) — zu `commit.local.md` kopieren und anpassen; nur Letztere wird gelesen | `commit.local.md` |
 | `config.local.md.example` | Beispiel-Konfiguration für die Branch-Strategie (`single`/`work`) — zu `config.local.md` kopieren; gelesen von `vc-task-start`, `/task-plan`, `/task-execute` | `config.local.md` |
 

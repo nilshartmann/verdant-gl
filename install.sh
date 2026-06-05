@@ -65,6 +65,28 @@ rsync -av \
 
 rsync -av "$SRC/workflow.md" "$DEST/.verdant-gl/workflow.md"
 
+# Migration: planning-hints.md → planning-hints.local.md (Namenskonvention)
+OLD_HINTS="$DEST/.verdant-gl/templates/planning-hints.md"
+NEW_HINTS="$DEST/.verdant-gl/templates/planning-hints.local.md"
+if [[ -f "$OLD_HINTS" ]]; then
+  if [[ -f "$NEW_HINTS" ]]; then
+    echo "WARNUNG: planning-hints.md UND planning-hints.local.md vorhanden." >&2
+    echo "  /task-plan liest nur planning-hints.local.md — planning-hints.md bitte manuell prüfen und entfernen." >&2
+  else
+    if [[ $AUTO_YES -eq 0 ]]; then
+      read -r -p "Veraltete planning-hints.md gefunden — zu planning-hints.local.md umbenennen? [y/N] " answer_hints
+    else
+      answer_hints="y"
+    fi
+    if [[ "$answer_hints" =~ ^[Yy]$ ]]; then
+      mv "$OLD_HINTS" "$NEW_HINTS"
+      echo "planning-hints.md → planning-hints.local.md umbenannt."
+    else
+      echo "Hinweis: planning-hints.md wird von /task-plan nicht mehr gelesen (nur planning-hints.local.md)." >&2
+    fi
+  fi
+fi
+
 chmod +x "$DEST/.verdant-gl/scripts/"vc-*
 
 # settings.json mergen (optional, mit jq)

@@ -344,7 +344,7 @@ Beispiel-Konfiguration für `/commit`. Mitgeliefert (synct, da nicht auf
 vom Sync ausgenommen ist und allein vom Skill gelesen wird. Steuert
 Commit-Sprache (Default Englisch) und optional Single-Line-only. Bewusst
 Freitext statt Key-Value-Format — kein zusätzlicher Parser, konsistent
-mit `planning-hints.md`.
+mit `planning-hints.local.md`.
 
 ### `templates/config.local.md.example`
 
@@ -358,6 +358,17 @@ single|work`) der operative Teil — bewusste Abweichung vom reinen
 Freitext bei `commit.local.md`, damit `vc-task-start` ohne fragilen
 Prosa-Match parsen kann. Default ohne Datei/Schlüssel: `work`
 (abwärtskompatibel).
+
+### `templates/planning-hints.local.md.example`
+
+Beispiel für projektspezifische Planungshinweise an den Plan-Agenten.
+Mitgeliefert (synct, da nicht auf `.local.md` endend); der Nutzer kopiert
+sie zu `planning-hints.local.md`, das vom Sync ausgenommen ist und allein
+von `/task-plan` gelesen wird (Schritt 4 und 4b, Vorrang vor generischen
+Planungsdefaults). Reiner Freitext — kein Parser, der Inhalt geht
+unverändert ins Agent-Briefing. Beschreibt die Hinweise optional eine
+Klärungsphase, führt `/task-plan` sie vor dem Plan-Agenten interaktiv
+durch.
 
 ---
 

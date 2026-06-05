@@ -1,0 +1,24 @@
+# Planungshinweise - Allgemein
+
+## Ablauf der Planungssession (in dieser Reihenfolge)
+
+**Phase 1 — Fachliche Klärung.** Bevor irgendwas geschrieben wird, diskutiere
+mit mir solange, bis wir ein gemeinsames Verständnis von Problem und Lösung gefunden haben.
+
+- Triff keine Annahmen, sondern stelle Rückfragen
+
+**Phase 2 — Übergang absichern.** Wenn du glaubst, genug Klärung zu haben,
+frag explizit: _"Gibt es von dir noch offene Punkte, oder soll ich mit dem
+Plan beginnen?"_ Erst nach meinem OK weiter.
+
+**Phase 3 — Plan schreiben.**
+
+- Plan muss so detailliert sein, dass er ohne Rückfragen ausführbar ist
+  (Dateipfade, betroffene Zeilen/Abschnitte, konkrete Edits, Verifikation).
+
+## Constraints
+
+- Bei Rückfragen: Freitext (kein AskUserQuestion), eine Frage pro Turn mit deiner
+  Empfehlung + Begründung.
+- Wenn eine Antwort von mir ebenfalls eine Frage enthält, beantworte die Frage und lass dir bestätigen, dass die Antwort ausreichend war. Erst dann weiter machen.
+- Wissenslücken: nachfragen, nicht annehmen. Was sich aus Code/Docs klären lässt → dort nachlesen statt fragen.

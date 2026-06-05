@@ -153,7 +153,7 @@ Plan-Datei.
      **Verifikationsbefehle**).
    - `.verdant-gl/templates/handoff.md` (oder `handoff.local.md`, falls
      vorhanden) — Vorlage für den Handoff-Abschnitt.
-   - `.verdant-gl/templates/planning-hints.md` — falls vorhanden, als
+   - `.verdant-gl/templates/planning-hints.local.md` — falls vorhanden, als
      projektspezifische Planungshinweise einlesen; sonst überspringen.
    - `.verdant-gl/templates/config.local.md` — falls vorhanden, die Zeile
      `Branch-Strategie:` lesen. Wert `single` → **Branch-Strategie
@@ -161,9 +161,9 @@ Plan-Datei.
      Die Strategie steuert Schritt 5 (Agent-Briefing) und Schritt 7
      (Branch-Entscheidung).
 
-4b. **Klärungsphase (falls planning-hints.md eine vorschreibt).**
+4b. **Klärungsphase (falls planning-hints.local.md eine vorschreibt).**
 
-   Falls die gelesene `planning-hints.md` eine Klärungsphase vor dem
+   Falls die gelesene `planning-hints.local.md` eine Klärungsphase vor dem
    Planen enthält (z.B. „Phase 1", „Fachliche Klärung", o.ä.), führe
    sie jetzt **in dieser Session** durch — du bist interaktiv, der
    Plan-Agent in Schritt 5 ist es nicht:
@@ -174,7 +174,7 @@ Plan-Datei.
    - Warte auf explizites OK des Users, bevor du mit Schritt 5
      weitermachst.
 
-   Falls `planning-hints.md` keine Klärungsphase beschreibt oder die
+   Falls `planning-hints.local.md` keine Klärungsphase beschreibt oder die
    Datei nicht existiert: Schritt überspringen, direkt zu Schritt 5.
 
 5. **Plan-Agenten starten.**
@@ -202,7 +202,7 @@ Plan-Datei.
    > **Handoff-Vorlage** (`.verdant-gl/templates/handoff.md`):
    > \<Inhalt der Vorlage\>
    >
-   > **Projektspezifische Planungshinweise** *(nur wenn `.verdant-gl/templates/planning-hints.md` vorhanden)*:
+   > **Projektspezifische Planungshinweise** *(nur wenn `.verdant-gl/templates/planning-hints.local.md` vorhanden)*:
    > \<Inhalt der Datei — diese Hinweise haben Vorrang vor generischen Planungsdefaults\>
    >
    > **Verwandte Pläne (Kontext)** *(nur wenn Nutzer Pläne ausgewählt hat)*:

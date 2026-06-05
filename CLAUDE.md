@@ -41,5 +41,5 @@ Bei Unsicherheit: `docs/design.md` lesen oder fragen.
 **Constraints**
 - Bei Rückfragen: Freitext (kein AskUserQuestion), eine Frage pro Turn mit deiner
   Empfehlung + Begründung.
-- Wenn eine Antwort von mir ebenfalls eine Frage enthält, beantworte die Frage und lass dir bestägigen, dass die Antwort ausreichend war. Erst dann weiter machen.
+- Wenn eine Antwort von mir ebenfalls eine Frage enthält, beantworte die Frage und lass dir bestätigen, dass die Antwort ausreichend war. Erst dann weiter machen.
 - Wissenslücken: nachfragen, nicht annehmen. Was sich aus Code/Docs klären lässt → dort nachlesen statt fragen.
