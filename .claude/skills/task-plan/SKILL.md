@@ -91,6 +91,10 @@ Plan-Datei.
 
 3b. **Verwandte Pläne ermitteln und auswählen.**
 
+   Dieser Schritt läuft **vor** einer etwaigen Klärungsphase (Schritt 4b) —
+   die Plan-Auswahl ist Kontext-Beschaffung und gehört zu den mechanischen
+   Schritten, nicht hinter das abschließende OK der Klärung.
+
    **Wenn `FEATURE_NAME` gesetzt (Task gehört zu einem Feature):**
 
    Alle Plandateien im Feature-Ordner sammeln — aktive und abgeschlossene,
@@ -163,6 +167,12 @@ Plan-Datei.
 
 4b. **Klärungsphase (falls planning-hints.local.md eine vorschreibt).**
 
+   **Voraussetzung:** Schritte 3b (Plan-Auswahl) und 4 (Projektkontext) sind
+   abgeschlossen. Die Klärungsphase ist die **letzte** Interaktion vor dem
+   Plan-Agenten — nach ihrem abschließenden OK darf **keine** weitere
+   Rückfrage mehr kommen (insbesondere nicht die Plan-Auswahl aus 3b, die
+   bereits erledigt sein muss).
+
    Falls die gelesene `planning-hints.local.md` eine Klärungsphase vor dem
    Planen enthält (z.B. „Phase 1", „Fachliche Klärung", o.ä.), führe
    sie jetzt **in dieser Session** durch — du bist interaktiv, der
@@ -171,8 +181,8 @@ Plan-Datei.
    - Stelle Rückfragen im Freitext, eine pro Turn.
    - Halte die geklärten Antworten als Kontext fest; sie fließen in
      Schritt 5 als **Geklärter Kontext** ins Agent-Briefing ein.
-   - Warte auf explizites OK des Users, bevor du mit Schritt 5
-     weitermachst.
+   - Warte auf explizites OK des Users. Nach dem OK geht es **direkt** zu
+     Schritt 5 (Plan-Agent) — ohne weitere Zwischenfragen.
 
    Falls `planning-hints.local.md` keine Klärungsphase beschreibt oder die
    Datei nicht existiert: Schritt überspringen, direkt zu Schritt 5.

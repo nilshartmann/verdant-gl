@@ -79,33 +79,35 @@ wird auf dem aktuellen Branch gearbeitet.
    **stoppen, User fragen**, nicht raten. Plan kann mit `/tapwdsk-plan
    <id>` neu erstellt werden.
 
-7. **Nach dem letzten Schritt — Übersicht zeigen.**
+7. **Schluss-Ausgabe.**
 
-   - Geänderte/neue Dateien.
-   - Akzeptanzkriterien aus der Task-Datei: erfüllt / offen.
-   - Nächste Schritte vorschlagen:
-     - `/commit`
-     - Nach dem Commit: Task archivieren mit (copy+paste-fertig, mit `!` zum direkten Ausführen):
-       ```
-       ! <projekt-root>/.verdant-gl/scripts/vc-task-finish --amend <id>
-       ```
-       `<projekt-root>` ist der **absolute** Pfad, ermittelt via
-       `git rev-parse --show-toplevel` — nicht der relative Pfad
-       `.verdant-gl/...`. Grund: Der `!`-Befehl läuft im aktuellen cwd der
-       User-Session, das während der Session in ein Unterverzeichnis
-       gewechselt sein kann; ein relativer Pfad schlägt dann fehl.
-       (nicht-gepaddete ID, z.B. `42` statt `0042`)
+   Als finalen Output der Session genau in dieser Reihenfolge ausgeben:
 
-8. **Rename-Vorschlag ausgeben.**
+   1. **Rename-Vorschlag** (immer, unaufgefordert, als erste Zeile):
 
-   Immer, unaufgefordert, als allerletzten Output der Session:
+      ```
+      /rename #<id>: Umsetzung - <Titel>
+      ```
 
-   ```
-   /rename #<id>: Umsetzung - <Titel>
-   ```
+      `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der
+      Task-Datei). Dieser Schritt darf nicht ausgelassen werden.
 
-   `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der Task-Datei).
-   Dieser Schritt darf nicht ausgelassen werden.
+   2. **Übersicht:**
+      - Geänderte/neue Dateien.
+      - Akzeptanzkriterien aus der Task-Datei: erfüllt / offen.
+
+   3. **Nächste Schritte vorschlagen:**
+      - `/commit`
+      - Nach dem Commit: Task archivieren mit (copy+paste-fertig, mit `!` zum direkten Ausführen):
+        ```
+        ! <projekt-root>/.verdant-gl/scripts/vc-task-finish --amend <id>
+        ```
+        `<projekt-root>` ist der **absolute** Pfad, ermittelt via
+        `git rev-parse --show-toplevel` — nicht der relative Pfad
+        `.verdant-gl/...`. Grund: Der `!`-Befehl läuft im aktuellen cwd der
+        User-Session, das während der Session in ein Unterverzeichnis
+        gewechselt sein kann; ein relativer Pfad schlägt dann fehl.
+        (nicht-gepaddete ID, z.B. `42` statt `0042`)
 
 ## Hinweise
 
