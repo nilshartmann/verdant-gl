@@ -26,6 +26,6 @@
 
 **Prompt für Execute-Session:**
 
-> Du sollst Task #{{id}} umsetzen. Lies `{{task_path}}` (Ziel) und `{{plan_path}}` (Plan). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: {{verification_command}}. Wenn du auf Unklarheiten stößt, halte an und frag den User. Wenn alle Schritte abgeschlossen sind, schlage `/commit -m "<subject>"` vor — einmal, am Ende, mit dem aus den umgesetzten Schritten abgeleiteten Subject (Imperativ, knapp; Prefix/Suffix und Extern-Ref ergänzt der Skill selbst).
+> Du sollst Task #{{id}} umsetzen. Lies `{{task_path}}` (Ziel) und `{{plan_path}}` (Plan). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: {{verification_command}}. Wenn du auf Unklarheiten stößt, halte an und frag den User. Wenn alle Schritte abgeschlossen sind, schlage `/commit {{id}} -m "<subject>"` vor — einmal, am Ende, mit dem aus den umgesetzten Schritten abgeleiteten Subject (Imperativ, knapp, in der Projekt-Commit-Sprache laut `.verdant-gl/templates/commit.local.md`, sonst Englisch; Prefix/Suffix `(#{{id}})` und Extern-Ref ergänzt der Skill selbst).
 >
 > {{task_specific_hints}}

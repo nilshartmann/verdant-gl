@@ -72,7 +72,7 @@ wird auf dem aktuellen Branch gearbeitet.
    - Schritte aus `## Plan` der Reihe nach umsetzen.
    - Nach jedem Schritt: Verifikationsbefehl laut Plan/CLAUDE.md
      ausführen.
-   - Nach dem letzten Schritt: `/commit -m "<subject>"` einmalig
+   - Nach dem letzten Schritt: `/commit <id> -m "<subject>"` einmalig
      vorschlagen (Subject siehe Schluss-Ausgabe).
 
 6. **Bei Unklarheiten anhalten.** Wenn der Plan an einer Stelle vage
@@ -94,14 +94,17 @@ wird auf dem aktuellen Branch gearbeitet.
      `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der
      Task-Datei). Dieser Punkt darf nicht ausgelassen werden.
 
-   - `/commit -m "<subject>"`
+   - `/commit <id> -m "<subject>"`
 
-     `<subject>` ist der beschreibende Teil im Imperativ, knapp, aus den
-     umgesetzten Schritten abgeleitet, in der Projekt-Commit-Sprache
-     (Default Englisch). Prefix/Suffix `(#<id>)` und Extern-Ref ergänzt
-     der Skill selbst — **nicht** hier mit ins Subject schreiben. Mit `-m`
-     committet `/commit` alle offenen Änderungen in einem Commit (sensible
-     Pfade bleiben ausgeschlossen).
+     `<id>` ist die nicht-gepaddete Task-ID. `<subject>` ist der
+     beschreibende Teil im Imperativ, knapp, aus den umgesetzten Schritten
+     abgeleitet — **in der Projekt-Commit-Sprache**: dazu vor dem Vorschlag
+     `.verdant-gl/templates/commit.local.md` lesen (falls vorhanden) und
+     die dort gesetzte Sprache verwenden, sonst Default Englisch.
+     Das Format-Drumherum — Extern-Ref-Prefix und das Suffix `(#<id>)` —
+     ergänzt der `/commit`-Skill selbst; **nicht** ins `<subject>`
+     schreiben. Mit `-m` committet `/commit` alle offenen Änderungen in
+     einem Commit (sensible Pfade bleiben ausgeschlossen).
 
    - Nach dem Commit: Task archivieren mit (copy+paste-fertig, mit `!` zum direkten Ausführen):
      ```

@@ -50,13 +50,15 @@ Datei nicht vorhanden oder Schlüssel fehlt → jeweiliger Default.
 Reihenfolge:
 
 - **`-m <subject>`** (oder `--message`): gibt das **Subject** (den
-  beschreibenden Teil, Imperativ) direkt vor. Dann wird es **nicht** aus
-  dem Diff abgeleitet, sondern **wie übergeben** verwendet (keine erneute
-  Sprach-Prüfung — der Aufrufer ist für die Sprache verantwortlich).
-  Außerdem committet der Skill in diesem Modus **alle** offenen Änderungen
-  in einem Commit (siehe Schritt 2). Prefix/Suffix, Extern-Ref und
-  Sensible-Check laufen trotzdem. Gedacht für den Aufruf aus einer
-  `task-execute`-Session, in der das Subject bereits feststeht.
+  beschreibenden Teil, Imperativ) als Vorlage vor. Dann wird es **nicht**
+  aus dem Diff neu abgeleitet. Sprache und Format laufen aber **wie
+  immer**: das Subject wird in die laut „Projekt-Konfiguration" ermittelte
+  Sprache gebracht (Default Englisch; bei abweichender Sprache
+  umformulieren), und Extern-Ref-Prefix sowie das Suffix `(#<id>)` werden
+  ergänzt. Außerdem committet der Skill in diesem Modus **alle** offenen
+  Änderungen in einem Commit (siehe Schritt 2). Sensible-Check läuft
+  ebenfalls. Gedacht für den Aufruf aus einer `task-execute`-Session, in
+  der das Subject bereits feststeht.
 - **Task-ID** (alleinstehendes numerisches Token): wie unter „Task-ID
   ermitteln".
 
@@ -131,9 +133,10 @@ Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
 
 3. **Subject formulieren.**
 
-   - **Mit `-m <subject>`** (siehe „Argumente"): das übergebene Subject
-     direkt verwenden — **nicht** aus dem Diff ableiten und die
-     Sprach-Konfiguration nicht erneut anwenden.
+   - **Mit `-m <subject>`** (siehe „Argumente"): das übergebene Subject als
+     Vorlage nehmen — **nicht** aus dem Diff neu ableiten —, es aber in die
+     laut „Projekt-Konfiguration" ermittelte Sprache bringen (Default
+     Englisch; bei abweichender Sprache umformulieren).
    - **Ohne `-m`**: **Imperativ, knapp** aus `git diff --staged` ableiten
      — in der laut „Projekt-Konfiguration" ermittelten Sprache (Default
      Englisch).

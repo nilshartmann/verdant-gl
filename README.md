@@ -181,11 +181,12 @@ im Task ein Extern-Ref (Jira-ID) gepflegt ist, sonst `<Subject> (#<id>)`.
 # ohne:            "Add watering endpoint (#42)"
 ```
 
-Aus einer `task-execute`-Session wird am Ende `/commit -m "<subject>"`
-vorgeschlagen: das Subject steht dort schon fest, der Skill leitet es
-dann nicht erneut aus dem Diff ab und committet alle offenen Änderungen
-in einem Commit (sensible Pfade bleiben ausgeschlossen). Prefix/Suffix
-und Extern-Ref ergänzt der Skill weiterhin selbst.
+Aus einer `task-execute`-Session wird am Ende `/commit <id> -m "<subject>"`
+vorgeschlagen: das Subject steht dort schon fest, der Skill leitet es dann
+nicht erneut aus dem Diff ab und committet alle offenen Änderungen in einem
+Commit (sensible Pfade bleiben ausgeschlossen). Sprache (laut
+`commit.local.md`), Prefix/Suffix und Extern-Ref wendet der Skill weiterhin
+selbst an.
 
 ### Schritt 6 — Doku-Drift prüfen (optional)
 

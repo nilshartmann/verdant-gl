@@ -197,7 +197,7 @@ claude --model sonnet-4.6 --effort medium
 7. Staged + Unstaged anzeigen, User bestätigen, dann committen.
 8. Kein `Co-Authored-By` / kein Claude-Hinweis (Konvention).
 
-**Optionales `-m <subject>`:** für den Aufruf aus `task-execute`, wo das Subject bereits feststeht. Dann wird das Subject nicht erneut aus dem Diff abgeleitet (as-is übernommen, keine erneute Sprach-Prüfung) und **alle** offenen Änderungen landen in einem Commit, statt nur staged. Format-Zusammenbau (Prefix/Suffix, Extern-Ref) und Sensible-Pfade-Check bleiben im Skill — bewusst nicht in den Aufrufer verlagert, damit Format-Garantie und `.env`-Schutz zentral bleiben.
+**Optionales `-m <subject>`:** für den Aufruf aus `task-execute`, wo das Subject bereits feststeht. Dann wird das Subject nicht erneut aus dem Diff abgeleitet, und **alle** offenen Änderungen landen in einem Commit, statt nur staged. Sprache (laut `commit.local.md`), Format-Zusammenbau (Prefix/Suffix, Extern-Ref) und Sensible-Pfade-Check bleiben im Skill — bewusst nicht in den Aufrufer verlagert, damit Sprach-/Format-Garantie und `.env`-Schutz zentral bleiben. Die ID gibt `task-execute` explizit als erstes Argument mit (`/commit <id> -m …`), damit das Suffix `(#<id>)` nicht von der „genau eine offene `.plan.md`"-Heuristik abhängt.
 
 ### `/docs-update`
 
