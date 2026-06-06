@@ -24,7 +24,9 @@ oder Worktree.
 Optional pro Projekt über `.verdant-gl/templates/commit.local.md`
 (Freitext-Markdown, vom Sync ausgenommen). Als Startpunkt die
 mitgelieferte `commit.local.md.example` dorthin kopieren.
-**Vor Schritt 3** lesen, falls vorhanden; sonst Defaults verwenden:
+**Vor Schritt 3** mit dem **`Read`-Tool** lesen, falls vorhanden; Datei
+fehlt (Read meldet „not found") → Defaults. **Nicht** via `cat … || echo`
+o.ä. einlesen — siehe „Permission-schonend arbeiten". Erkannt werden:
 
 - **Sprache:** steuert die Sprache von Subject (und ggf. Body-Text).
   Default **Englisch**, Imperativ. Erkennt die Datei z.B. „Deutsch" /
@@ -75,8 +77,9 @@ Reihenfolge bis zur ersten gefundenen ID:
    - Schema `task/<id>-<slug>` → `<id>` extrahieren.
 3. **Working-Branch (`work`), `main`/`single`-Strategie oder anderer
    Branch ohne ID:**
-   - In `docs/tasks/` und `docs/features/*/tasks/` nach `*.plan.md`
-     suchen (ohne `done/`). Wenn **genau eine** offene `.plan.md`
+   - Mit dem `Glob`-Tool nach `*.plan.md` suchen (z.B. Patterns
+     `docs/tasks/*.plan.md` und `docs/features/*/tasks/*.plan.md`),
+     `done/`-Treffer im Modell ausfiltern. Wenn **genau eine** offene `.plan.md`
      existiert: deren ID automatisch verwenden (kurz ausgeben:
      `Task #<id> erkannt`). Das deckt auch die Branch-Strategie `single`
      ab, bei der direkt auf `main` o.ä. committet wird.
@@ -89,12 +92,13 @@ ID-Normalisierung für das Subject: führende Nullen entfernen
 
 ## Extern-Refs ermitteln
 
-Sobald eine Task-ID feststeht: zugehörige Task-Datei lesen
-(`docs/tasks/<id>-*.md` oder `docs/features/*/tasks/<id>-*.md`, ohne
-`done/`).
+Sobald eine Task-ID feststeht: zugehörige Task-Datei mit dem `Read`-Tool
+lesen (`docs/tasks/<id>-*.md` oder `docs/features/*/tasks/<id>-*.md`, ohne
+`done/`; den Pfad bei Bedarf per `Glob` auflösen — **nicht** per `grep`).
 
-In der Datei die Zeile `**Extern:** …` suchen und alle Matches des
-Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
+Im gelesenen Inhalt die Zeile `**Extern:** …` lokalisieren und alle Matches
+des Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format) — im Modell,
+kein `grep`-Aufruf.
 
 - **Kein Match** (Zeile fehlt, leer oder ungültig): nur interne ID
   verwenden.
@@ -102,13 +106,31 @@ Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
 - **Mehrere Matches**: erster als Subject-Prefix, restliche
   kommagetrennt im `Refs:`-Trailer im Body.
 
+## Permission-schonend arbeiten
+
+Damit der Skill im `auto` Permission-Mode ohne Rückfragen läuft:
+
+- **Keine Compound-Bash-Zeilen** für die Discovery. Claude Code zerlegt
+  einen Befehl an `&&`, `||`, `;`, `|` und prüft **jedes** Segment einzeln
+  gegen die Allow-Regeln — ein einziges nicht-erlaubtes Segment (klassisch
+  ein `|| echo "(nicht da)"`-Fallback) löst eine Rückfrage für die **ganze**
+  Zeile aus. Also `git status --porcelain`, `git diff --staged` etc. **je
+  als eigenständigen Befehl** absetzen, nicht verketten.
+- **Optionale Dateien mit dem `Read`-Tool lesen**, nicht mit
+  `cat … 2>/dev/null || echo …`. Fehlt die Datei, meldet `Read` das — kein
+  Bash-Fallback nötig.
+- **Datei-Inhalte (Task-Datei, `**Extern:**`-Zeile, Plan-Suche) über die
+  `Read`/`Glob`-Tools** ermitteln statt über `grep`/`find`/`ls`. Die Tools
+  prompten nie; die Auswertung (Regex auf `**Extern:**`, `done/` ausfiltern)
+  passiert im Modell.
+
 ## Ablauf
 
 1. **Stand prüfen.**
 
-   ```bash
-   git status --porcelain
-   ```
+   `git status --porcelain` als **eigenständigen** Befehl ausführen (nicht
+   mit dem Lesen von `commit.local.md` o.ä. via `&&`/`||` verketten — siehe
+   „Permission-schonend arbeiten").
 
    Aufschlüsseln in (a) staged und (b) unstaged.
 

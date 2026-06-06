@@ -509,6 +509,37 @@ kapselt nur die fixen Suchen dieses einen Skills und gehört deshalb mitgeliefer
 
 ---
 
+## Permission-Reibung in `/commit` (Compound-Befehle)
+
+`/commit` fragte beim Ermitteln des Stands zurück, obwohl die einzelnen
+Git-Befehle (`git status`, `git diff`, …) längst in der Allow-Liste stehen.
+Ursache war eine **zusammengesetzte** Bash-Zeile: Claude packte `git status
+--porcelain` mit dem optionalen Lesen von `commit.local.md` in einen Befehl —
+`git status --porcelain && cat …/commit.local.md 2>/dev/null || echo "(keine …)"`.
+Claude Code zerlegt einen Befehl an `&&`, `||`, `;`, `|` und prüft **jedes**
+Segment einzeln gegen die Allow-Regeln; das `echo`-Fallback-Segment hatte keine
+Regel → Rückfrage für die ganze Zeile. (Redirects wie `2>/dev/null` brechen das
+Matching dagegen nicht.)
+
+**Entscheidung — zwei Ebenen:**
+1. **Skill-seitig (durable):** `/commit` bekommt eine Sektion
+   „Permission-schonend arbeiten" — keine Compound-Bash-Zeilen für die
+   Discovery, optionale Dateien (`commit.local.md`, Task-Datei, Plan-Suche) über
+   die `Read`/`Glob`-Tools statt `cat`/`grep`/`find`, Git-Status/-Diff je als
+   eigenständiger Befehl. Tools prompten nie; die Auswertung (Extern-Regex,
+   `done/`-Filter) passiert im Modell.
+2. **Settings-seitig (Insurance):** `Bash(echo *)` und `Bash(grep *)` in die
+   Allow-Liste — beide read-only. Damit bleibt auch eine versehentlich gebaute
+   Compound-Zeile mit `echo`/`grep`-Segment prompt-frei.
+
+**Begründung:** Die Skill-Anweisung adressiert die Wurzel (Compounds gar nicht
+erst bauen), die zwei Allow-Regeln fangen den Rest ab, ohne die Liste nennenswert
+zu öffnen. Anders als bei `/task-plan` braucht `/commit` **kein** Helper-Script:
+die Discovery besteht aus erlaubten Einzel-Git-Befehlen plus Tool-Lookups, nicht
+aus nicht-analysierbaren `find`-Konstrukten.
+
+---
+
 ## Explorationsstil des Plan-Agenten
 
 Der Plan-Agent erkundet die Codebase, bevor er den Plan schreibt. `find … -exec`,

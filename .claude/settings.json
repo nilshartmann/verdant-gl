@@ -14,6 +14,8 @@
       "Bash(git worktree add *)",
       "Bash(git rev-list *)",
       "Bash(cat *)",
+      "Bash(echo *)",
+      "Bash(grep *)",
       "Bash(vc-task-new*)",
       "Bash(vc-task-list*)",
       "Bash(.verdant-gl/scripts/vc-plan-context*)",
