@@ -1,6 +1,6 @@
 ---
 description: "Commit mit Extern-Ref-Prefix und interner ID-Suffix anlegen"
-argument-hint: "[<task-id>]"
+argument-hint: "[<task-id>] [-m <subject>]"
 ---
 
 # /commit
@@ -44,11 +44,31 @@ Datei nicht vorhanden oder Schlüssel fehlt → jeweiliger Default.
 - Mindestens eine Änderung (staged oder unstaged). Sonst Abbruch:
   "nichts zu committen".
 
+## Argumente
+
+`$ARGUMENTS` kann zwei optionale Teile enthalten, in beliebiger
+Reihenfolge:
+
+- **`-m <subject>`** (oder `--message`): gibt das **Subject** (den
+  beschreibenden Teil, Imperativ) direkt vor. Dann wird es **nicht** aus
+  dem Diff abgeleitet, sondern **wie übergeben** verwendet (keine erneute
+  Sprach-Prüfung — der Aufrufer ist für die Sprache verantwortlich).
+  Außerdem committet der Skill in diesem Modus **alle** offenen Änderungen
+  in einem Commit (siehe Schritt 2). Prefix/Suffix, Extern-Ref und
+  Sensible-Check laufen trotzdem. Gedacht für den Aufruf aus einer
+  `task-execute`-Session, in der das Subject bereits feststeht.
+- **Task-ID** (alleinstehendes numerisches Token): wie unter „Task-ID
+  ermitteln".
+
+Fehlt `-m`, wird das Subject wie bisher aus dem Diff abgeleitet und nur
+staged bzw. unstaged nach den Regeln in Schritt 2 committet.
+
 ## Task-ID ermitteln
 
 Reihenfolge bis zur ersten gefundenen ID:
 
-1. **Argument `$ARGUMENTS`** — wenn nicht leer und numerisch, verwenden.
+1. **Task-ID aus `$ARGUMENTS`** (das numerische Token, siehe „Argumente")
+   — wenn vorhanden und numerisch, verwenden.
 2. **Branch-Name** — `git rev-parse --abbrev-ref HEAD`:
    - Schema `task/<id>-<slug>` → `<id>` extrahieren.
 3. **Working-Branch (`work`), `main`/`single`-Strategie oder anderer
@@ -92,6 +112,11 @@ Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
 
 2. **Was committen?**
 
+   - **Mit `-m`** (Sammel-Commit, z.B. aus `task-execute`): **alle**
+     Änderungen committen, egal ob staged oder unstaged. Zuerst sensible
+     Pfade prüfen (Liste unten) — Treffer → **Abbruch** mit Warnung (keine
+     Teil-Commits). Sonst alle übrigen Pfade stagen (`git add <pfad>`) und
+     kurz ausgeben, was gestaged wurde. Weiter mit Schritt 3.
    - **Nur staged**: weiter mit Schritt 3.
    - **Nur unstaged**: **Sensible Pfade prüfen**: `.env*`, `*credentials*`,
      `*.pem`, `*.key`, `*.p12`, `*.local.json`, `*.token`. Treffer →
@@ -106,10 +131,14 @@ Regex `[A-Z][A-Z0-9]+-[0-9]+` extrahieren (Jira-Format).
 
 3. **Subject formulieren.**
 
-   - **Imperativ, knapp** aus `git diff --staged` ableiten — in der
-     laut „Projekt-Konfiguration" ermittelten Sprache (Default Englisch).
-   - Subject inkl. Prefix/Suffix soll möglichst ≤ 72 Zeichen bleiben.
-     Falls länger: eigenständig kürzen.
+   - **Mit `-m <subject>`** (siehe „Argumente"): das übergebene Subject
+     direkt verwenden — **nicht** aus dem Diff ableiten und die
+     Sprach-Konfiguration nicht erneut anwenden.
+   - **Ohne `-m`**: **Imperativ, knapp** aus `git diff --staged` ableiten
+     — in der laut „Projekt-Konfiguration" ermittelten Sprache (Default
+     Englisch).
+   - In beiden Fällen: Subject inkl. Prefix/Suffix soll möglichst
+     ≤ 72 Zeichen bleiben. Falls länger: eigenständig kürzen.
    - Format nach Regeln oben zusammensetzen.
    - Geplanten Commit-Befehl als Info ausgeben, z.B.:
      `→ git commit -m "ABC-123: Add watering endpoint (#42)"`

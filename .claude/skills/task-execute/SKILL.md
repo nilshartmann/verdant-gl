@@ -72,7 +72,8 @@ wird auf dem aktuellen Branch gearbeitet.
    - Schritte aus `## Plan` der Reihe nach umsetzen.
    - Nach jedem Schritt: Verifikationsbefehl laut Plan/CLAUDE.md
      ausführen.
-   - Nach dem letzten Schritt: `/commit` einmalig vorschlagen.
+   - Nach dem letzten Schritt: `/commit -m "<subject>"` einmalig
+     vorschlagen (Subject siehe Schluss-Ausgabe).
 
 6. **Bei Unklarheiten anhalten.** Wenn der Plan an einer Stelle vage
    ist oder im Code etwas anders aussieht als im Plan beschrieben:
@@ -93,7 +94,14 @@ wird auf dem aktuellen Branch gearbeitet.
      `<id>` ist die nicht-gepaddete ID, `<Titel>` der Titel der Task (aus der
      Task-Datei). Dieser Punkt darf nicht ausgelassen werden.
 
-   - `/commit`
+   - `/commit -m "<subject>"`
+
+     `<subject>` ist der beschreibende Teil im Imperativ, knapp, aus den
+     umgesetzten Schritten abgeleitet, in der Projekt-Commit-Sprache
+     (Default Englisch). Prefix/Suffix `(#<id>)` und Extern-Ref ergänzt
+     der Skill selbst — **nicht** hier mit ins Subject schreiben. Mit `-m`
+     committet `/commit` alle offenen Änderungen in einem Commit (sensible
+     Pfade bleiben ausgeschlossen).
 
    - Nach dem Commit: Task archivieren mit (copy+paste-fertig, mit `!` zum direkten Ausführen):
      ```
@@ -108,7 +116,9 @@ wird auf dem aktuellen Branch gearbeitet.
 
 ## Hinweise
 
-- **Kein Auto-Commit.** Am Ende wird `/commit` vorgeschlagen — der User staged und committet selbst.
+- **Kein Auto-Commit.** Am Ende wird `/commit -m "…"` vorgeschlagen — der
+  User führt es selbst aus. Der Skill staged dann alle offenen Änderungen
+  und committet sie in einem Commit.
 - **Kein Auto-`vc-task-finish`.** Der User entscheidet, wann der Task
   als erledigt gilt.
 - Wenn `/task-execute` ohne vorherigen Plan aufgerufen wird, bricht es
