@@ -331,9 +331,12 @@ Plan-Datei.
 
    3. **Nächste Schritte** mit `!`-Prefix beim `vc-task-start`-Kommando, damit
       es direkt aus der Claude-Code-Session ausgeführt werden kann:
-      1. `! .verdant-gl/scripts/vc-task-start <id>` mit dem Flag passend zur
-         gewählten Option — **nur bei Strategie `work`**. Bei `single`
-         entfällt diese Zeile.
+      1. `! <projekt-root>/.verdant-gl/scripts/vc-task-start <id>` mit dem Flag
+         passend zur gewählten Option — **nur bei Strategie `work`**. Bei
+         `single` entfällt diese Zeile. `<projekt-root>` ist der **absolute**
+         Pfad (via `git rev-parse --show-toplevel`), nicht relativ: der
+         `!`-Befehl läuft im cwd der Session, das in ein Unterverzeichnis
+         gewechselt sein kann.
       2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).
       3. `/task-execute <id>` in der neuen Session.
 
@@ -345,7 +348,7 @@ Plan-Datei.
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
    Nächste Schritte (außerhalb dieser Session):
-   ! .verdant-gl/scripts/vc-task-start 42 --branch
+   ! /Users/du/develop/projekt/.verdant-gl/scripts/vc-task-start 42 --branch
      claude --model claude-sonnet-4-6 --effort medium
    Dann in der neuen Session:
      /task-execute 42

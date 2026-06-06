@@ -56,9 +56,12 @@ wird auf dem aktuellen Branch gearbeitet.
    - Sonst (Working-Branch): Branch sollte `work` sein.
 
    Bei Abweichung **stoppen** und User darauf hinweisen, dass
-   `.verdant-gl/scripts/vc-task-start <id> [--branch|--worktree]` außerhalb von Claude
-   ausgeführt werden muss (und ggf. `cd` in den Worktree). Erst
-   weitermachen, wenn der User bestätigt oder die Umgebung stimmt.
+   `<projekt-root>/.verdant-gl/scripts/vc-task-start <id> [--branch|--worktree]`
+   außerhalb von Claude ausgeführt werden muss (und ggf. `cd` in den
+   Worktree). `<projekt-root>` ist der **absolute** Pfad, ermittelt via
+   `git rev-parse --show-toplevel` — kein relativer Pfad, da das cwd der
+   Session in ein Unterverzeichnis gewechselt sein kann. Erst weitermachen,
+   wenn der User bestätigt oder die Umgebung stimmt.
 
 4. **Operating-Anweisung übernehmen.**
 
@@ -84,8 +87,13 @@ wird auf dem aktuellen Branch gearbeitet.
      - `/commit`
      - Nach dem Commit: Task archivieren mit (copy+paste-fertig, mit `!` zum direkten Ausführen):
        ```
-       ! .verdant-gl/scripts/vc-task-finish --amend <id>
+       ! <projekt-root>/.verdant-gl/scripts/vc-task-finish --amend <id>
        ```
+       `<projekt-root>` ist der **absolute** Pfad, ermittelt via
+       `git rev-parse --show-toplevel` — nicht der relative Pfad
+       `.verdant-gl/...`. Grund: Der `!`-Befehl läuft im aktuellen cwd der
+       User-Session, das während der Session in ein Unterverzeichnis
+       gewechselt sein kann; ein relativer Pfad schlägt dann fehl.
        (nicht-gepaddete ID, z.B. `42` statt `0042`)
 
 8. **Rename-Vorschlag ausgeben.**
