@@ -25,20 +25,24 @@ Plan-Datei.
 
 1. **Datei-Kontext sammeln.**
 
-   Einmalig das Sammel-Script per Bare-Name aufrufen (in `settings.json`
-   pauschal als `Bash(vc-plan-context*)` erlaubt — keine Rückfrage):
+   Einmalig das Sammel-Script über seinen **relativen Pfad ab Repo-Root**
+   aufrufen (die `/task-plan`-Session läuft im Repo-Root; in `settings.json`
+   als `Bash(.verdant-gl/scripts/vc-plan-context*)` pauschal erlaubt — keine
+   Rückfrage):
 
    ```bash
-   vc-plan-context <id>
+   .verdant-gl/scripts/vc-plan-context <id>
    ```
 
-   Schlägt der Bare-Name mit „command not found" fehl (Script nicht im
-   `PATH` der Session), einmalig per Repo-Pfad nachziehen — funktioniert
-   unabhängig vom `PATH`, kostet aber diesen einen Aufruf eine Rückfrage:
-
-   ```bash
-   "$(git rev-parse --show-toplevel)/.verdant-gl/scripts/vc-plan-context" <id>
-   ```
+   Den relativen Pfad **literal** so verwenden — **kein** `$(git rev-parse …)`
+   an der Programm-Stelle: eine Command-Substitution im `argv[0]` erzwingt
+   immer eine Rückfrage („Command name is runtime-determined"), und ein
+   PATH-Bare-Name (`vc-plan-context`) ist in der Session-Shell nicht zwingend
+   verfügbar. Nur falls die Session ausnahmsweise in einem Unterverzeichnis
+   gestartet wurde und der relative Pfad ins Leere zeigt: Repo-Root mit
+   `git rev-parse --show-toplevel` ermitteln und das Script mit dem **fertig
+   eingesetzten absoluten Pfad** aufrufen (kostet dann diesen einen Aufruf
+   eine Rückfrage).
 
    Es ersetzt **alle** find-Suchen dieses Skills (Task-Datei,
    referenzierte Tasks, Plan-Kandidaten) durch einen einzigen, statisch

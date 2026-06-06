@@ -261,10 +261,13 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 
 **Zweck:** Bündelt die Datei-Suchen, die `/task-plan` sonst per `find`
 (inkl. `find … -exec` für mtime-Sortierung) selbst absetzen müsste, in
-**einem** statisch analysierbaren Aufruf. Per `Bash(vc-plan-context*)` in
-`settings.json` pauschal erlaubt — damit entfallen die Rückfragen, die der
-`auto` Permission-Mode bei `-exec` sonst erzwingt (siehe „Permission-Reibung
-in `/task-plan`"). Read-only, keine Tracker-API.
+**einem** statisch analysierbaren Aufruf. `/task-plan` ruft es über den literalen
+relativen Pfad `.verdant-gl/scripts/vc-plan-context <id>` auf (PATH-unabhängig,
+da Claudes Session-Shell kein Shell-Profil lädt), per
+`Bash(.verdant-gl/scripts/vc-plan-context*)` in `settings.json` pauschal erlaubt
+— damit entfallen die Rückfragen, die der `auto` Permission-Mode bei `-exec`
+sonst erzwingt (siehe „Permission-Reibung in `/task-plan`"). Read-only, keine
+Tracker-API.
 
 **Funktion:**
 1. ID mit Basis 10 (`10#`, sonst Oktal-Falle bei führender Null) auf 4 Stellen
@@ -480,13 +483,24 @@ kann Claude Codes statischer Bash-Analyzer nicht verifizieren, also Rückfrage i
 **fixe, mechanische** Aufrufe des Skills, keine freie Exploration.
 
 **Entscheidung:** Diese Suchen wandern in ein dediziertes Script
-`vc-plan-context <id>` (skill-intern), das per `Bash(vc-plan-context*)` in
-`settings.json` pauschal erlaubt ist — exakt das Muster der fünf bestehenden
-`vc-*`-Scripts. `/task-plan` ruft es einmal per Bare-Name auf und konsumiert die
-sektionierte Ausgabe (Task-Pfad, `FEATURE_NAME`, referenzierte Tasks,
-Plan-Kandidaten); kein `find` mehr im Skill.
+`vc-plan-context <id>` (skill-intern), das `/task-plan` über seinen **literalen
+relativen Pfad ab Repo-Root** aufruft — `.verdant-gl/scripts/vc-plan-context
+<id>` — und per `Bash(.verdant-gl/scripts/vc-plan-context*)` in `settings.json`
+pauschal erlaubt ist. Konsumiert wird die sektionierte Ausgabe (Task-Pfad,
+`FEATURE_NAME`, referenzierte Tasks, Plan-Kandidaten); kein `find` mehr im Skill.
 
-**Begründung:** Ein Allow-Prefix auf einen festen Befehl ist zuverlässig
+**Warum relativer Pfad statt Bare-Name?** Die fünf bestehenden `vc-*`-Scripts
+ruft der **User** im Terminal auf (PATH via Shell-Profil gesetzt) — ihre
+`Bash(vc-task-*)`-Regeln bauen auf den PATH. `vc-plan-context` ruft dagegen
+**Claude selbst** in der Session-Shell auf, und die lädt das Shell-Profil
+**nicht** — der Bare-Name wäre dort oft `command not found`. Ein
+`$(git rev-parse …)` an der Programm-Stelle scheidet ebenfalls aus: eine
+Command-Substitution im `argv[0]` wird vom statischen Analyzer als
+„runtime-determined" hart abgefragt. Der literale relative Pfad ist
+PATH-unabhängig, statisch analysierbar und per Prefix-Glob sauber allowlistbar;
+die `/task-plan`-Session läuft im Repo-Root, wo er auflöst.
+
+**Begründung:** Ein Allow-Prefix auf einen festen, literalen Pfad ist zuverlässig
 analysierbar — im Gegensatz zu beliebigen `find`-Varianten. Damit läuft die
 Plan-Session prompt-frei, ohne ein breites (und riskanteres) `Bash(find:*)` zu
 öffnen. Abgegrenzt vom read-only-Bash-Hook (siehe „Bewusst weggelassen"): der
