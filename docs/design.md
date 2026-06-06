@@ -17,7 +17,7 @@
 | Hosting | GitHub | beliebig — rein als Code-Host, keine API-Zugriffe |
 | MRs/PRs | Pro Task ein PR nach main | **Keine MRs**, Working-Branch-Modell |
 | Branches | Pro Task ein Branch + Worktree | **Working-Branch `work`**, Per-Task-Branch nur optional |
-| Skill-Anzahl | 14 Skills | **4 Skills + 5 Bash-Scripts** |
+| Skill-Anzahl | 14 Skills | **4 Skills + 6 Bash-Scripts** |
 | Footprint im Projekt | `.claude/`, `.github/`, `WORKFLOW.md`, `.verdant-cc/` | **`.claude/`, `.verdant-gl/` und `CLAUDE.md`** |
 | Sync | Git Subtree + Sync-Script | **rsync von lokalem Master-Repo** |
 | Plattform | OS-agnostisch | **Nur macOS** |
@@ -44,7 +44,7 @@
 | Branching | Pro Projekt wählbare Branch-Strategie (`.verdant-gl/templates/config.local.md`): `work` (Default — Working-Branch `work`, Per-Task-Branch/Worktree optional) oder `single` (alles auf dem aktuellen Branch) | `work` reduziert Overhead bei Solo; `single` für Projekte, die nur einen Branch nutzen, ohne Branch-Mechanik |
 | Merge nach main | Manuell, kein Skript | Kein MR-Zwang, du entscheidest |
 | Skill-Anzahl | 4 Skills | `/task-plan`, `/task-execute`, `/commit`, `/docs-update` |
-| Mechanik | 5 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new` |
+| Mechanik | 6 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new` (vom User aufgerufen); `vc-plan-context` (skill-intern, von `/task-plan` aufgerufen) |
 | Commit-Format | `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)`; Mehrfach-Refs als `Refs:`-Trailer | Externe Ref (Jira) prominent für Release-Planning, interne ID konsistent am Ende |
 | Extern-Tracker-Referenz | Optionales Feld `**Extern:**` im Task/Feature, Jira-Format `[A-Z][A-Z0-9]+-[0-9]+` | Brücke zu Jira ohne API-Call; bewusst freitext und nicht validiert |
 | Plattform | macOS-only | Vereinfachung |
@@ -70,7 +70,8 @@ verdant-gl/
 │     ├─ vc-task-list
 │     ├─ vc-task-start
 │     ├─ vc-task-finish
-│     └─ vc-feature-new
+│     ├─ vc-feature-new
+│     └─ vc-plan-context        ← skill-intern (von /task-plan genutzt)
 ├─ templates/
 │  ├─ task.md                         ← Task-File-Template
 │  ├─ feature-README.md
@@ -196,6 +197,8 @@ claude --model sonnet-4.6 --effort medium
 7. Staged + Unstaged anzeigen, User bestätigen, dann committen.
 8. Kein `Co-Authored-By` / kein Claude-Hinweis (Konvention).
 
+**Optionales `-m <subject>`:** für den Aufruf aus `task-execute`, wo das Subject bereits feststeht. Dann wird das Subject nicht erneut aus dem Diff abgeleitet (as-is übernommen, keine erneute Sprach-Prüfung) und **alle** offenen Änderungen landen in einem Commit, statt nur staged. Format-Zusammenbau (Prefix/Suffix, Extern-Ref) und Sensible-Pfade-Check bleiben im Skill — bewusst nicht in den Aufrufer verlagert, damit Format-Garantie und `.env`-Schutz zentral bleiben.
+
 ### `/docs-update`
 
 **Zweck:** Doku-Drift erkennen (CLAUDE.md, README im Repo).
@@ -253,6 +256,32 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 3. `docs/features/<slug>/` anlegen mit `tasks/` und `tasks/done/`.
 4. `README.md` aus Template kopieren, Platzhalter ersetzen (`{{name}}` = gestrippter Name, `{{slug}}`, `{{extern}}`, `{{date}}`).
 5. Pfad ausgeben.
+
+### `vc-plan-context <id>` *(skill-intern — von `/task-plan` aufgerufen, nicht vom User)*
+
+**Zweck:** Bündelt die Datei-Suchen, die `/task-plan` sonst per `find`
+(inkl. `find … -exec` für mtime-Sortierung) selbst absetzen müsste, in
+**einem** statisch analysierbaren Aufruf. Per `Bash(vc-plan-context*)` in
+`settings.json` pauschal erlaubt — damit entfallen die Rückfragen, die der
+`auto` Permission-Mode bei `-exec` sonst erzwingt (siehe „Permission-Reibung
+in `/task-plan`"). Read-only, keine Tracker-API.
+
+**Funktion:**
+1. ID mit Basis 10 (`10#`, sonst Oktal-Falle bei führender Null) auf 4 Stellen
+   padden. `REPO_ROOT` ausgeben (Pfade darunter sind repo-relativ).
+2. Offene Task-Datei finden (`<id>-*.md`, ohne `done/`, ohne `*.plan.md`):
+   `TASK_STATUS: ok|not-found|multiple` + `TASK_PATH:`.
+3. `FEATURE_NAME:` aus dem Pfad (`docs/features/<name>/tasks/`), sonst leer.
+4. Sektion `=== REFERENCED TASKS ===`: `#<n>`-Muster aus dem Task-Text ziehen
+   (eigene ID raus), jede Referenz zu einem Pfad auflösen (inkl. `done/`) oder
+   `(not-found)`.
+5. Sektion `=== PLAN CANDIDATES ===`: `*.plan.md` sammeln (aktueller Task raus),
+   mtime-absteigend sortiert, gruppiert in `FEATURE` (alle Feature-Pläne, kein
+   Limit) und `REPO` (übrige; bis 15 → alle, mehr → 7 neueste, `REPO_LIMIT:`
+   zeigt die Kürzung).
+
+Die interaktive Plan-Auswahl bleibt im Skill — das Script liefert nur die
+Kandidaten.
 
 ---
 
@@ -437,6 +466,32 @@ Die Modellwahl bleibt beim User; die Warnung informiert, ohne zu blockieren.
 **Begründung:** Die Häufigkeit von Haiku-Empfehlungen soll beobachtet werden.
 Ein Ausbau würde diese Beobachtung verhindern. Die Warnung stellt sicher, dass
 der User die Permission-Mode-Einschränkung kennt und bewusst entscheiden kann.
+
+---
+
+## Permission-Reibung in `/task-plan`
+
+`/task-plan` setzte zur Kontext-Beschaffung selbst `find`-Befehle ab: Task-Datei
+finden, referenzierte Tasks auflösen, verwandte Pläne nach Änderungsdatum
+sortieren. Letzteres lief auf `find … -exec ls -lt {} +` hinaus — und das `-exec`
+kann Claude Codes statischer Bash-Analyzer nicht verifizieren, also Rückfrage in
+**jeder** Plan-Session, auch im `auto` Mode (eine `Bash(find:*)`-Regel deckt
+`-exec` nicht ab). Anders als beim Plan-Agenten (nächster Abschnitt) sind das
+**fixe, mechanische** Aufrufe des Skills, keine freie Exploration.
+
+**Entscheidung:** Diese Suchen wandern in ein dediziertes Script
+`vc-plan-context <id>` (skill-intern), das per `Bash(vc-plan-context*)` in
+`settings.json` pauschal erlaubt ist — exakt das Muster der fünf bestehenden
+`vc-*`-Scripts. `/task-plan` ruft es einmal per Bare-Name auf und konsumiert die
+sektionierte Ausgabe (Task-Pfad, `FEATURE_NAME`, referenzierte Tasks,
+Plan-Kandidaten); kein `find` mehr im Skill.
+
+**Begründung:** Ein Allow-Prefix auf einen festen Befehl ist zuverlässig
+analysierbar — im Gegensatz zu beliebigen `find`-Varianten. Damit läuft die
+Plan-Session prompt-frei, ohne ein breites (und riskanteres) `Bash(find:*)` zu
+öffnen. Abgegrenzt vom read-only-Bash-Hook (siehe „Bewusst weggelassen"): der
+zielt auf beliebige lesende Befehle und ist projektspezifisch; `vc-plan-context`
+kapselt nur die fixen Suchen dieses einen Skills und gehört deshalb mitgeliefert.
 
 ---
 

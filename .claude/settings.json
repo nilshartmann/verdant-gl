@@ -16,6 +16,7 @@
       "Bash(cat *)",
       "Bash(vc-task-new*)",
       "Bash(vc-task-list*)",
+      "Bash(vc-plan-context*)",
       "Bash(vc-task-start*)",
       "Bash(vc-task-finish*)",
       "Bash(vc-feature-new*)",

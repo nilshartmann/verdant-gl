@@ -75,6 +75,7 @@ abgeleitet.
 | `vc-task-start <id> [--branch\|--worktree]` | Branch wechseln |
 | `vc-task-finish <id>` | Task archivieren |
 | `vc-feature-new "<name>"` | Feature-Ordner anlegen |
+| `vc-plan-context <id>` | _Skill-intern_, von `/task-plan` aufgerufen — nicht von Hand nutzen |
 
 ## Branch-Strategie
 

@@ -181,6 +181,12 @@ im Task ein Extern-Ref (Jira-ID) gepflegt ist, sonst `<Subject> (#<id>)`.
 # ohne:            "Add watering endpoint (#42)"
 ```
 
+Aus einer `task-execute`-Session wird am Ende `/commit -m "<subject>"`
+vorgeschlagen: das Subject steht dort schon fest, der Skill leitet es
+dann nicht erneut aus dem Diff ab und committet alle offenen Änderungen
+in einem Commit (sensible Pfade bleiben ausgeschlossen). Prefix/Suffix
+und Extern-Ref ergänzt der Skill weiterhin selbst.
+
 ### Schritt 6 — Doku-Drift prüfen (optional)
 
 _Branch: `work` oder `task/0042-…` (je nach gewähltem Branch-Modell)_
@@ -211,7 +217,7 @@ Archiv-Commit. Kein automatischer Merge nach main.
 |---|---|
 | `/task-plan <id>` | Plan-Agent erstellt Implementierungsplan, schreibt `<id>-<slug>.plan.md` |
 | `/task-execute <id>` | Lädt Plan, prüft Arbeitsumgebung, arbeitet Schritte ab (`vc-task-start` läuft davor außerhalb von Claude) |
-| `/commit [<id>]` | Commit `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)` (Default englisch/Imperativ, pro Projekt via `commit.local.md` umstellbar) |
+| `/commit [<id>] [-m <subject>]` | Commit `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)` (Default englisch/Imperativ, pro Projekt via `commit.local.md` umstellbar). Mit `-m` wird das Subject vorgegeben (kein Diff-Ableiten) und alle offenen Änderungen landen in einem Commit |
 | `/docs-update` | Erkennt Doku-Drift gegenüber Branch-Diff, schlägt konkrete Edits vor |
 
 ### Bash-Scripts (`.verdant-gl/scripts/`)
@@ -223,6 +229,7 @@ Archiv-Commit. Kein automatischer Merge nach main.
 | `vc-task-start <id> [--branch\|--worktree]` | Branch wechseln (richtet sich nach Branch-Strategie; `single` = kein Wechsel) |
 | `vc-task-finish <id>` | Task + Plan nach `done/`, Archiv-Commit |
 | `vc-feature-new "<name>"` | Feature-Ordner mit README anlegen |
+| `vc-plan-context <id>` | _Skill-intern:_ bündelt die Datei-Suchen von `/task-plan` (Task-Datei, referenzierte Tasks, Plan-Kandidaten) in einem Aufruf — spart Permission-Rückfragen. Nicht von Hand aufrufen. |
 
 ### Templates (`.verdant-gl/templates/`)
 

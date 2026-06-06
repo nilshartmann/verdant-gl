@@ -23,17 +23,40 @@ Plan-Datei.
 
 ## Ablauf
 
-1. **Task-Datei finden.**
+1. **Datei-Kontext sammeln.**
+
+   Einmalig das Sammel-Script per Bare-Name aufrufen (in `settings.json`
+   pauschal als `Bash(vc-plan-context*)` erlaubt — keine Rückfrage):
 
    ```bash
-   find docs -name "<id>-*.md" -not -name "*.plan.md" -not -path "*/done/*"
+   vc-plan-context <id>
    ```
 
-   - Kein Treffer → Abbruch: `Keine offene Task-Datei für #<id>`.
-   - Mehrere Treffer → Abbruch mit Liste (sollte nicht vorkommen, aber
-     defensiv prüfen).
-   - Pfad merken als `TASK_PATH`. Slug aus Basename ableiten:
+   Schlägt der Bare-Name mit „command not found" fehl (Script nicht im
+   `PATH` der Session), einmalig per Repo-Pfad nachziehen — funktioniert
+   unabhängig vom `PATH`, kostet aber diesen einen Aufruf eine Rückfrage:
+
+   ```bash
+   "$(git rev-parse --show-toplevel)/.verdant-gl/scripts/vc-plan-context" <id>
+   ```
+
+   Es ersetzt **alle** find-Suchen dieses Skills (Task-Datei,
+   referenzierte Tasks, Plan-Kandidaten) durch einen einzigen, statisch
+   analysierbaren Aufruf — so entfallen die `find … -exec`-Rückfragen,
+   die der `auto` Permission-Mode sonst auslöst. Die Ausgabe ist in
+   Sektionen gegliedert; Pfade sind **repo-relativ**, für `Read` jeweils
+   den ausgegebenen `REPO_ROOT` voranstellen.
+
+   Aus dem Kopf der Ausgabe auswerten:
+   - `TASK_STATUS: not-found` → Abbruch: `Keine offene Task-Datei für #<id>`.
+   - `TASK_STATUS: multiple` → Abbruch mit der Liste der `TASK_PATH:`-Zeilen
+     (sollte nicht vorkommen, aber defensiv behandeln).
+   - `TASK_STATUS: ok` → `TASK_PATH` merken. Slug aus Basename ableiten:
      `<id>-<slug>` → `PLAN_PATH=<dir>/<id>-<slug>.plan.md`.
+
+   Die übrigen Sektionen (`FEATURE_NAME`, `=== REFERENCED TASKS ===`,
+   `=== PLAN CANDIDATES ===`) werden in den Schritten 1b, 3 und 3b
+   verwendet — **kein** weiterer `find`-Aufruf nötig.
 
 1a. **Task-Inhalt anzeigen und bestätigen.**
 
@@ -50,18 +73,14 @@ Plan-Datei.
 
 1b. **Referenzierte Tasks einlesen.**
 
-   Inhalt der Task-Datei nach `#<Zahl>`-Mustern durchsuchen (Regex: `#\d+`).
-   Die eigene Task-ID dabei ausschließen. Für jede gefundene ID:
+   Aus der Sektion `=== REFERENCED TASKS ===` der `vc-plan-context`-Ausgabe
+   (Schritt 1). `vc-plan-context` hat die `#<Zahl>`-Muster im Task-Text
+   bereits extrahiert, die eigene ID ausgeschlossen und jede Referenz zu
+   einem Pfad (aktiv oder in `done/`) aufgelöst. Jede Zeile hat die Form
+   `#<id>\t<pfad>` oder `#<id>\t(not-found)`. Für jede Zeile:
 
-   - ID auf 4 Stellen zero-padden.
-   - Datei suchen (aktiv und in `done/`):
-
-     ```bash
-     find docs -name "<id>-*.md" -not -name "*.plan.md"
-     ```
-
-   - Gefundene Datei vollständig lesen.
-   - Nicht gefundene ID: Hinweis ausgeben und fragen, ob trotzdem
+   - Pfad vorhanden → Datei vollständig lesen (`REPO_ROOT` voranstellen).
+   - `(not-found)`: Hinweis ausgeben und fragen, ob trotzdem
      weitergemacht werden soll:
      > Hinweis: Task #\<id\> nicht gefunden (kein Treffer unter docs/).
      > Kontext fehlt im Plan. Trotzdem weitermachen? (j/n)
@@ -82,12 +101,13 @@ Plan-Datei.
 
 3. **Feature-Kontext (falls vorhanden).**
 
-   Wenn `TASK_PATH` unter `docs/features/<name>/tasks/` liegt:
-   - `docs/features/<name>/README.md` lesen → Feature-Ziel und
-     -Hintergrund als Kontext für den Plan-Agenten merken.
-   - `FEATURE_NAME=<name>` merken — wird in Schritt 3b genutzt.
-   - Sonst: ohne Feature-Kontext weiter — legitimer Solo-Task.
-     `FEATURE_NAME` bleibt leer.
+   `FEATURE_NAME` aus der `FEATURE_NAME:`-Zeile der `vc-plan-context`-Ausgabe
+   (Schritt 1) übernehmen — leer bei einem Solo-Task.
+
+   - `FEATURE_NAME` gesetzt: `docs/features/<FEATURE_NAME>/README.md` lesen
+     → Feature-Ziel und -Hintergrund als Kontext für den Plan-Agenten merken.
+     `FEATURE_NAME` wird zusätzlich in Schritt 3b genutzt.
+   - Leer: ohne Feature-Kontext weiter — legitimer Solo-Task.
 
 3b. **Verwandte Pläne ermitteln und auswählen.**
 
@@ -95,32 +115,20 @@ Plan-Datei.
    die Plan-Auswahl ist Kontext-Beschaffung und gehört zu den mechanischen
    Schritten, nicht hinter das abschließende OK der Klärung.
 
-   **Wenn `FEATURE_NAME` gesetzt (Task gehört zu einem Feature):**
+   **Kandidaten stammen aus der Sektion `=== PLAN CANDIDATES ===` der
+   `vc-plan-context`-Ausgabe (Schritt 1).** Das Script hat bereits
+   gesammelt, nach Änderungsdatum absteigend sortiert, den aktuell
+   geplanten Task ausgeschlossen und das Mengen-Limit angewandt. Jede
+   Kandidatenzeile hat die Form `<GRUPPE>\t<pfad>\t<datum>`:
 
-   Alle Plandateien im Feature-Ordner sammeln — aktive und abgeschlossene,
-   ohne den aktuell geplanten Task:
+   - `FEATURE`-Zeilen: alle Plandateien aus dem Feature des Tasks (aktive
+     und abgeschlossene, kein Limit — Feature-Pläne sind per Definition
+     verwandt). Nur vorhanden, wenn `SCOPE: feature`.
+   - `REPO`-Zeilen: übrige Plandateien aus dem Repo. Limit: bis 15 → alle,
+     mehr als 15 → die 7 neuesten. Die Zeile `REPO_LIMIT:` zeigt an, ob
+     gekürzt wurde (`none` oder z.B. `7 of 23`).
 
-   ```bash
-   find docs/features/<FEATURE_NAME>/tasks -name "*.plan.md" \
-     ! -name "<id>-*.plan.md"
-   ```
-
-   Alle Treffer nach Änderungsdatum absteigend sortieren. Kein
-   Mengen-Limit — Feature-Pläne sind per Definition verwandt.
-
-   **Wenn `FEATURE_NAME` leer (Solo-Task):**
-
-   Alle Plandateien im gesamten Repo sammeln — ohne den aktuell
-   geplanten Task:
-
-   ```bash
-   find docs -name "*.plan.md" ! -name "<id>-*.plan.md"
-   ```
-
-   Nach Änderungsdatum absteigend sortieren. Kandidaten nach Menge
-   filtern: bis 15 → alle; mehr als 15 → nur die 7 neuesten.
-
-   **Falls keine Kandidaten vorhanden:** Schritt überspringen, ohne
+   **Falls keine Kandidatenzeilen vorhanden:** Schritt überspringen, ohne
    Meldung.
 
    **Falls Kandidaten vorhanden:** Liste im Chat ausgeben — eine Zeile
