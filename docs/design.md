@@ -423,10 +423,16 @@ fi
 
 mkdir -p "$DEST/.claude/skills" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
 
-rsync -av --delete \
-  --exclude '*.local.md' \
-  --exclude 'settings.local.json' \
-  "$SRC/.claude/skills/" "$DEST/.claude/skills/"
+# Pro verdant-gl-Skill syncen, damit projekt-eigene Skills im Ziel
+# nicht durch --delete gelöscht werden.
+for skill_dir in "$SRC/.claude/skills/"*/; do
+  skill="$(basename "$skill_dir")"
+  mkdir -p "$DEST/.claude/skills/$skill"
+  rsync -av --delete \
+    --exclude '*.local.md' \
+    --exclude 'settings.local.json' \
+    "$skill_dir" "$DEST/.claude/skills/$skill/"
+done
 
 rsync -av --delete \
   "$SRC/.claude/scripts/" "$DEST/.verdant-gl/scripts/"

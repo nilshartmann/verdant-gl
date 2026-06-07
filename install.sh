@@ -32,7 +32,7 @@ verdant-gl installieren:
 
 Die folgenden Verzeichnisse werden mit --delete synchronisiert
 (Inhalte im Ziel werden überschrieben oder gelöscht):
-  $DEST/.claude/skills/
+  $DEST/.claude/skills/<skill>/  (nur verdant-gl-Skills; projekt-eigene Skills bleiben)
   $DEST/.verdant-gl/scripts/
   $DEST/.verdant-gl/templates/  (ohne --delete; *.local.md bleibt)
   $DEST/.verdant-gl/workflow.md (überschrieben)
@@ -51,10 +51,18 @@ echo "Sync verdant-gl: $SRC → $DEST"
 
 mkdir -p "$DEST/.claude/skills" "$DEST/.verdant-gl/scripts" "$DEST/.verdant-gl/templates"
 
-rsync -av --delete \
-  --exclude '*.local.md' \
-  --exclude 'settings.local.json' \
-  "$SRC/.claude/skills/" "$DEST/.claude/skills/"
+# Skills einzeln pro verdant-gl-Skill syncen — NICHT das ganze .claude/skills/
+# mit --delete, sonst würden projekt-eigene Skills im Ziel gelöscht.
+# --delete pro Skill-Verzeichnis entfernt nur veraltete Dateien innerhalb
+# eines verdant-gl-Skills.
+for skill_dir in "$SRC/.claude/skills/"*/; do
+  skill="$(basename "$skill_dir")"
+  mkdir -p "$DEST/.claude/skills/$skill"
+  rsync -av --delete \
+    --exclude '*.local.md' \
+    --exclude 'settings.local.json' \
+    "$skill_dir" "$DEST/.claude/skills/$skill/"
+done
 
 rsync -av --delete \
   "$SRC/.claude/scripts/" "$DEST/.verdant-gl/scripts/"

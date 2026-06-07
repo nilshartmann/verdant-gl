@@ -14,6 +14,10 @@ End-to-End-Test gegen ein separates Test-Repo (z.B. `~/develop/verdant-gl-test/`
 
 Wenn du Bash änderst: `bash -n script` für Syntax, dann manuell ausführen. Keine Test-Suite — es gibt keine.
 
+## Bekannte Einschränkungen
+
+- **Veraltete Skills werden bei Install nicht aufgeräumt:** `install.sh` synct Skills einzeln pro verdant-gl-Skill (statt das ganze `.claude/skills/` mit `--delete`), damit projekt-eigene Skills im Ziel nicht gelöscht werden. Folge: Wird ein verdant-gl-Skill mal **entfernt oder umbenannt**, bleibt die alte Version im Ziel-Repo stehen. Sobald das passiert, muss `install.sh` das adressieren (z.B. Manifest der bekannten Skill-Namen + gezieltes Löschen).
+
 ## Modell-IDs
 
 In Handoff-Blöcken und `claude`-Aufrufen immer die vollen IDs verwenden:
