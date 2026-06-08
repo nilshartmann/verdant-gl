@@ -104,10 +104,14 @@ next_id() {
   printf "%04d" "$next"
 }
 
-# Slug aus Titel: lowercase, Sonderzeichen → -, Mehrfach-- zusammenziehen
+# Slug aus Titel: dt. Umlaute → ae/oe/ue/ss, lat. Akzente → Basisbuchstabe,
+# lowercase, restliche Sonderzeichen → -, Mehrfach-- zusammenziehen
 make_slug() {
   local title="$1"
   echo "$title" \
+    | sed 's/ä/ae/g;s/ö/oe/g;s/ü/ue/g;s/Ä/Ae/g;s/Ö/Oe/g;s/Ü/Ue/g;s/ß/ss/g' \
+    | sed 's/[àáâãå]/a/g;s/[èéêë]/e/g;s/[ìíîï]/i/g;s/[òóôõ]/o/g;s/[ùúû]/u/g;s/ç/c/g;s/ñ/n/g;s/[ýÿ]/y/g' \
+    | sed 's/[ÀÁÂÃÅ]/a/g;s/[ÈÉÊË]/e/g;s/[ÌÍÎÏ]/i/g;s/[ÒÓÔÕ]/o/g;s/[ÙÚÛ]/u/g;s/Ç/c/g;s/Ñ/n/g;s/[ÝŸ]/y/g' \
     | tr '[:upper:]' '[:lower:]' \
     | sed 's/[^a-z0-9]/-/g' \
     | sed 's/-\{2,\}/-/g' \
