@@ -168,6 +168,14 @@ claude --model claude-sonnet-4-6 --effort medium
 > /task-execute 42
 ```
 
+**Mehr-Session-Zyklus:** `/task-execute` aktualisiert nach jedem Schritt den
+`## Stand`-Abschnitt der Plan-Datei (*Erledigt*, *Nächster Schritt*). Bei
+langer Session und Abschnittsgrenzen schlägt der Skill vor, zu committen und
+die Session zu beenden — Wiedereinstieg: neue Session, `/task-execute <id>`,
+der Stand führt direkt zum nächsten Schritt. Ist der Task laut Stand fertig
+(oder bereits in `done/`): Nacharbeits-Modus — der Skill fragt, was
+nachzubearbeiten ist, statt abzubrechen.
+
 ### Schritt 5 — Committen
 
 _Branch: `work` oder `task/0042-…` (je nach gewähltem Branch-Modell)_

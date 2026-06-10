@@ -1,5 +1,5 @@
 ---
-description: "Execute-Session bootstrappen: Plan laden, Schritte umsetzen"
+description: "Execute-Session bootstrappen: Plan laden, Schritte umsetzen, Wiedereinstieg und Nacharbeit"
 argument-hint: "<task-id>"
 ---
 
@@ -25,17 +25,33 @@ wird auf dem aktuellen Branch gearbeitet.
 
 1. **Plan-Datei finden.**
 
+   Zuerst in aktiven Tasks suchen:
    ```bash
    find docs -name "<id>-*.plan.md" -not -path "*/done/*"
    ```
-
-   - Kein Treffer → Abbruch: `Kein Plan für #<id>. Zuerst /task-plan <id>.`
+   Kein Treffer → zusätzlich in `done/` suchen:
+   ```bash
+   find docs -name "<id>-*.plan.md" -path "*/done/*"
+   ```
+   - Immer noch kein Treffer → Abbruch: `Kein Plan für #<id>. Zuerst /task-plan <id>.`
+   - Treffer in `done/`: Hinweis „Task #<id> ist archiviert." und normal weiter.
    - Pfad merken als `PLAN_PATH`. Daraus ableiten:
      `TASK_PATH = ${PLAN_PATH%.plan.md}.md`.
 
 2. **Plan lesen.** `PLAN_PATH` mit `Read` einlesen. Sicherstellen, dass
    `## Plan` und `## Handoff` vorhanden sind. Sonst Abbruch mit
    Hinweis, dass der Plan unvollständig ist.
+
+   **`## Stand` auswerten:** Falls vorhanden, den **Nächster Schritt**
+   kurz bestätigen — statt den Plan neu zu erarbeiten. Kein `## Stand`
+   (Alt-Plan): bei Schritt 1 beginnen.
+
+   **Nacharbeits-Modus:** Zeigt der `## Stand`, dass alle Plan-Schritte
+   erledigt sind (oder liegt der Plan in `done/`): fragen „Task #<id> ist
+   laut Stand vollständig umgesetzt. Was soll nachgearbeitet werden?"
+   Task, Plan und Stand sind als Kontext geladen; der User beschreibt die
+   Nacharbeit im Freitext. Durchgeführte Nacharbeiten als knappe Zeile
+   unter *Erledigt* im `## Stand` festhalten (z.B. „Nacharbeit: <was>").
 
 3. **Arbeitsumgebung prüfen.**
 
@@ -71,16 +87,29 @@ wird auf dem aktuellen Branch gearbeitet.
    - Task-Datei `TASK_PATH` lesen (Ziel).
    - Schritte aus `## Plan` der Reihe nach umsetzen.
    - Nach jedem Schritt: Verifikationsbefehl laut Plan/CLAUDE.md
-     ausführen.
+     ausführen und `## Stand` in der Plan-Datei per Edit aktualisieren
+     (*Erledigt*, *Nächster Schritt*, ggf. *Entscheidungen & Abweichungen*).
+   - Nach Abschluss eines zusammenhängenden Abschnitts **und** bei bereits
+     spürbar langer Session (~20–30 Turns oder mehr): aktiv vorschlagen,
+     mit `/commit <id> -m "<subject>"` zu committen, die Session zu beenden
+     und für den nächsten Abschnitt frisch zu starten — Wiedereinstieg:
+     neue Session, `/task-execute <id>`.
    - Nach dem letzten Schritt: `/commit <id> -m "<subject>"` einmalig
      vorschlagen (Subject siehe Schluss-Ausgabe).
+   - Statusmeldungen knapp halten — keine ausführlichen Erklärungen zu
+     unstrittigen Schritten.
 
-6. **Bei Unklarheiten anhalten.** Wenn der Plan an einer Stelle vage
+5. **Bei Unklarheiten anhalten.** Wenn der Plan an einer Stelle vage
    ist oder im Code etwas anders aussieht als im Plan beschrieben:
-   **stoppen, User fragen**, nicht raten. Plan kann mit `/tapwdsk-plan
+   **stoppen, User fragen**, nicht raten. Plan kann mit `/task-plan
    <id>` neu erstellt werden.
 
-7. **Schluss-Ausgabe.**
+   **Lese-Disziplin:** Symbole zuerst per Grep suchen, dann nur
+   Trefferdateien bzw. relevante Abschnitte lesen. Explorative Fragen
+   über die Codebasis an einen Subagenten delegieren, damit Exploration
+   nicht dauerhaft den Hauptkontext belastet.
+
+6. **Schluss-Ausgabe.**
 
    Als finalen Output der Session nur den Abschnitt **Nächste Schritte**
    ausgeben, mit diesen Punkten in dieser Reihenfolge:
@@ -116,6 +145,10 @@ wird auf dem aktuellen Branch gearbeitet.
      User-Session, das während der Session in ein Unterverzeichnis
      gewechselt sein kann; ein relativer Pfad schlägt dann fehl.
      (nicht-gepaddete ID, z.B. `42` statt `0042`)
+
+   - **Hinweis:** Nacharbeiten und Folgeideen nicht in dieser Session —
+     am Session-Ende ist der Kontext am teuersten. Frische Session via
+     `/task-execute <id>` oder neuer Task via `vc-task-new`.
 
 ## Hinweise
 

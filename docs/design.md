@@ -37,6 +37,7 @@
 |---|---|---|
 | Task-Storage | Lokale Markdown-Dateien | VPN-Latenz, leichtgewichtig, kein MR-Workflow |
 | Plan-Storage | Separate Datei `*.plan.md` neben Task-Datei | Physische Trennung Plan/Ausführung |
+| Stand-Abschnitt | `## Stand` in jeder Plan-Datei, deterministisch vom Skill angelegt | Externalisiertes Gedächtnis für Mehr-Session-Zyklen; Wiedereinstieg ohne Kontext-Rekonstruktion |
 | ID-Vergabe | Global eindeutig, 4-stellig zero-padded (`0042`); Counter-Datei `.verdant-gl/task-sequence` | Eindeutig im Commit-Prefix `#42:`, überlebt Umzüge; Counter verhindert Kollisionen bei verzögertem Commit |
 | Status-Tracking | Ordner-basiert (`done/` für erledigt) | Keine Frontmatter-Pflege, visuell durch `ls` |
 | `ideas/`-Trichter | weg | Solo-Setup, schärfen geht von Hand |
@@ -165,7 +166,13 @@ claude --model sonnet-4.6 --effort medium
 
 **Prompt für Execute-Session** (wird von `/task-execute` automatisch geladen):
 
-> Du sollst Task #<id> umsetzen. Lies `docs/tasks/<id>-<slug>.md` (Ziel) und `docs/tasks/<id>-<slug>.plan.md` (Plan, dieser File). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: <verifikations-befehl laut CLAUDE.md>. Commit nach jedem (oder nach logischen Einheiten von) Schritt mit `/commit`. Wenn du auf Unklarheiten stößt, halte an und frag den User.
+> Du sollst Task #<id> umsetzen. Lies `docs/tasks/<id>-<slug>.md` (Ziel) und `docs/tasks/<id>-<slug>.plan.md` (Plan). Setze die Schritte aus `## Plan` der Reihe nach um. Nach jedem Schritt: <verifikations-befehl laut CLAUDE.md> — und `## Stand` aktualisieren. Wenn alle Schritte abgeschlossen sind, schlage `/commit <id> -m "<subject>"` vor — einmal, am Ende. Wenn du auf Unklarheiten stößt, halte an und frag den User.
+
+## Stand
+
+**Erledigt:** —
+**Nächster Schritt:** Schritt 1
+**Entscheidungen & Abweichungen:** —
 ```
 
 ### `/task-execute <id>`
@@ -570,6 +577,32 @@ Orthogonal dazu kann ein Zielprojekt einen read-only PreToolUse-Hook einsetzen,
 der nachweislich lesende Bash-Befehle automatisch erlaubt — das ist
 projektspezifisch und wird hier bewusst nicht mitgeliefert (siehe „Bewusst
 weggelassen").
+
+---
+
+## Stand-Abschnitt als Session-Checkpoint
+
+~65–70 % der Session-Kosten entstehen durch den Konversationsverlauf selbst;
+Verlaufskosten wachsen näherungsweise quadratisch mit der Sessionlänge. Früh
+gelesene Dateien (insbesondere die Plan-Datei) werden in jeder Execute-Session
+vielfach wiedergelesen. Weiche Prosa-Anweisungen am Session-Ende werden
+erfahrungsgemäß übergangen.
+
+**Entscheidung — drei Bausteine:**
+
+1. **`## Stand` deterministisch vom Skill, nicht vom Plan-Agenten.** Das
+   Briefing bleibt unverändert; `/task-plan` hängt den Boilerplate nach dem
+   Write fest an. Kein Interpretationsspielraum, kein Vergessen.
+
+2. **Checkpoint-Verhalten in `/task-execute`.** Stand nach jedem Schritt per
+   Edit aktualisieren; nach Abschnittsgrenzen bei bereits langer Session aktiv
+   Commit + Session-Wechsel vorschlagen — Wiedereinstieg via `/task-execute
+   <id>`.
+
+3. **Nacharbeits-Modus statt fünftem Skill.** Ist der Stand vollständig oder
+   der Plan in `done/`, bricht `/task-execute` nicht ab, sondern fragt nach
+   Nacharbeit. Eigener Skill wäre Overhead; Task, Plan und Stand sind zu diesem
+   Zeitpunkt ohnehin bereits geladen.
 
 ---
 

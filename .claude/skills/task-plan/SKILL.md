@@ -102,6 +102,9 @@ Plan-Datei.
 
      Bei "a": Abbruch. Bei "o": weiter, Datei wird in Schritt 6
      komplett überschrieben.
+     **Achtung:** Enthält der Plan einen `## Stand`-Abschnitt mit erledigten
+     Schritten, vor dem Überschreiben ausdrücklich warnen — ein Re-Plan
+     vernichtet den dokumentierten Fortschritt. User muss explizit bestätigen.
 
 3. **Feature-Kontext (falls vorhanden).**
 
@@ -199,6 +202,11 @@ Plan-Datei.
    Falls `planning-hints.local.md` keine Klärungsphase beschreibt oder die
    Datei nicht existiert: Schritt überspringen, direkt zu Schritt 5.
 
+   Zieht sich die Klärung (Kernfragen beantwortet, Diskussion dreht sich um
+   Details): geklärte Punkte in den `## Kontext / Hintergrund`-Abschnitt der
+   Task-Datei schreiben und dem Nutzer anbieten, mit frischer Session auf
+   Basis der aktualisierten Datei weiterzumachen.
+
 5. **Plan-Agenten starten.**
 
    Subagent mit `subagent_type: "Plan"` und folgendem Briefing
@@ -240,6 +248,9 @@ Plan-Datei.
    > Bash-Analyzer kann solche Befehle nicht verifizieren, sie erzeugen
    > auch unter `auto` Permission-Mode Rückfragen und bremsen die
    > Planung. Stattdessen einfache, einzeln analysierbare Aufrufe.
+   > Symbole und Verwendungsstellen zuerst per Grep suchen, dann nur
+   > Trefferdateien bzw. relevante Abschnitte lesen — nicht ganze Dateien,
+   > wenn ein Abschnitt reicht. Große Dateien gezielt mit Offset/Limit lesen.
    >
    > Erstelle für die Datei `\<PLAN_PATH\>` zwei Abschnitte:
    >
@@ -308,8 +319,21 @@ Plan-Datei.
 
 6. **Plan-Datei schreiben.**
 
-   Den Agenten-Output **unverändert** in `PLAN_PATH` schreiben
-   (`Write`-Tool).
+   Den Agenten-Output **unverändert** in `PLAN_PATH` schreiben (`Write`-Tool).
+   Danach deterministisch den `## Stand`-Abschnitt anhängen (Edit-Tool):
+
+   ```markdown
+   ## Stand
+
+   **Erledigt:** —
+   **Nächster Schritt:** Schritt 1
+   **Entscheidungen & Abweichungen:** —
+   ```
+
+   Felder werden von `/task-execute` gepflegt: *Erledigt* — eine Zeile pro
+   Schritt (wird oft wiedergelesen, hart knapp halten); *Nächster Schritt* —
+   konkreter Wiedereinstiegspunkt; *Entscheidungen & Abweichungen* — 1–2 Sätze,
+   nur was eine spätere Session wissen muss.
 
 7. **Branch-Entscheidung klären** *(nur bei Strategie `work`)*.
 
