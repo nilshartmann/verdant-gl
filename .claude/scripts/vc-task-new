@@ -73,10 +73,16 @@ REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
   exit 1
 }
 
+# Counter-Datei: verhindert ID-Kollisionen, wenn eine Task-Datei nach der
+# Erstellung nicht sofort committed wird und in der Zwischenzeit weitere Tasks
+# entstehen.
+SEQ_FILE="$REPO_ROOT/.verdant-gl/task-sequence"
+
 # Nächste freie ID: Maximum aus Dateiscan und Counter-Datei + 1.
-# Die Counter-Datei (.verdant-gl/task-sequence) verhindert Kollisionen,
-# wenn eine Task-Datei nach der Erstellung nicht sofort committed wird
-# und in der Zwischenzeit weitere Tasks entstehen.
+# Persistiert die Counter-Datei bewusst NICHT — das übernimmt persist_sequence
+# erst nach erfolgreichem Schreiben der Task-Datei, damit ein Abbruch beim
+# Rendern (oder eine fehlgeschlagene Validierung) keinen hochgezählten Counter
+# ohne zugehörige Task-Datei hinterlässt.
 next_id() {
   local max=0
   local id
@@ -88,10 +94,9 @@ next_id() {
     fi
   done < <(find "$REPO_ROOT/docs" -name "*.md" -not -name "*.plan.md" -print0 2>/dev/null)
 
-  local seq_file="$REPO_ROOT/.verdant-gl/task-sequence"
-  if [[ -f "$seq_file" ]]; then
+  if [[ -f "$SEQ_FILE" ]]; then
     local seq_raw
-    seq_raw="$(tr -d '[:space:]' < "$seq_file")"
+    seq_raw="$(tr -d '[:space:]' < "$SEQ_FILE")"
     if [[ "$seq_raw" =~ ^[0-9]+$ ]]; then
       local seq_num
       seq_num="$((10#$seq_raw))"
@@ -99,9 +104,13 @@ next_id() {
     fi
   fi
 
-  local next=$(( max + 1 ))
-  printf "%04d\n" "$next" > "$seq_file"
-  printf "%04d" "$next"
+  printf "%04d" "$(( max + 1 ))"
+}
+
+# Counter persistieren — erst aufrufen, nachdem die Task-Datei sicher
+# geschrieben wurde.
+persist_sequence() {
+  printf "%04d\n" "$((10#$1))" > "$SEQ_FILE"
 }
 
 # Slug aus Titel: dt. Umlaute → ae/oe/ue/ss, lat. Akzente → Basisbuchstabe,
@@ -183,25 +192,43 @@ fi
 
 DEST="$TASK_DIR/$ID-$SLUG.md"
 
-sed \
-  -e "s/{{id}}/$ID/g" \
-  -e "s/{{slug}}/$SLUG/g" \
-  -e "s/{{title}}/$STRIPPED_TITLE/g" \
-  -e "s/{{extern}}/$EXTERN_REFS/g" \
-  -e "s/{{date}}/$DATE/g" \
-  "$TEMPLATE" > "$DEST"
+# Platzhalter literal füllen (NICHT per sed): nutzergesteuerte Werte wie
+# {{title}}/{{extern}} können /, &, \, ? enthalten, die eine sed-Expression
+# zerlegen würden. In der bash-Parametersubstitution ist die Replacement-Seite
+# literal, daher sind alle diese Zeichen unproblematisch. Pattern in
+# Single-Quotes, damit { } nicht als Glob interpretiert werden.
+rendered="$(cat "$TEMPLATE")"
+rendered="${rendered//'{{id}}'/$ID}"
+rendered="${rendered//'{{slug}}'/$SLUG}"
+rendered="${rendered//'{{title}}'/$STRIPPED_TITLE}"
+rendered="${rendered//'{{extern}}'/$EXTERN_REFS}"
+rendered="${rendered//'{{date}}'/$DATE}"
+
+# Atomar: erst vollständig in eine Temp-Datei rendern und nur bei Erfolg nach
+# DEST verschieben + Counter hochzählen. Schlägt etwas fehl, räumt der EXIT-Trap
+# die Temp-Datei weg und der Counter bleibt unverändert.
+TMP_DEST="$(mktemp "$TASK_DIR/.$ID-$SLUG.XXXXXX")" || {
+  echo "Fehler: konnte Temp-Datei in '$TASK_DIR' nicht anlegen." >&2
+  exit 1
+}
+trap 'rm -f "$TMP_DEST" "$TMP_DEST.body"' EXIT
+printf '%s\n' "$rendered" > "$TMP_DEST"
 
 if [[ -n "$BODY_FILE" ]]; then
   # Header bis exklusiv zur ersten ## -Überschrift behalten,
   # ab ## Ziel durch den ausformulierten Body ersetzen.
-  HEADER="$(awk 'NR==1,/^## /{ if (/^## /) exit; print }' "$DEST")"
+  HEADER="$(awk 'NR==1,/^## /{ if (/^## /) exit; print }' "$TMP_DEST")"
   {
     printf '%s\n' "$HEADER"
     cat "$BODY_ABS"
-  } > "$DEST.tmp"
-  mv "$DEST.tmp" "$DEST"
-  rm -f "$BODY_ABS"
+  } > "$TMP_DEST.body"
+  mv "$TMP_DEST.body" "$TMP_DEST"
 fi
+
+mv "$TMP_DEST" "$DEST"
+trap - EXIT
+persist_sequence "$ID"
+[[ -n "$BODY_FILE" ]] && rm -f "$BODY_ABS"
 
 ID_NUM="$((10#$ID))"
 REL_DEST="${DEST#$REPO_ROOT/}"
