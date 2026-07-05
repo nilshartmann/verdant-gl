@@ -282,15 +282,15 @@ Plan-Datei.
    > vorgibt.
    >
    > Platzhalter konkret füllen:
-   > - **Modell:** vollständige Model-ID — `claude-opus-4-7`,
-   >   `claude-sonnet-4-6` oder `claude-haiku-4-5`.
+   > - **Modell:** vollständige Model-ID — `claude-opus-4-8`,
+   >   `claude-sonnet-5` oder `claude-haiku-4-5`.
    >   Wenn du `claude-haiku-4-5` wählst: Füge direkt nach der `**Modell:**`-Zeile
    >   einen Blockquote ein, der darauf hinweist, dass `claude-haiku-4-5` den
    >   `auto` Permission-Mode nicht unterstützt, daher in der Execute-Session
    >   wieder Permission-Prompts erscheinen, und wer das vermeiden will stattdessen
-   >   `claude-sonnet-4-6` verwenden soll.
+   >   `claude-sonnet-5` verwenden soll.
    > - **Effort:** `high`, `medium` oder `low`.
-   > - **Grund:** Nur bei Wahl von `claude-opus-4-7` — füge direkt nach der
+   > - **Grund:** Nur bei Wahl von `claude-opus-4-8` — füge direkt nach der
    >   `**Modell:**`-Zeile einen Satz ein, der die konkrete Ausführungs-Schwierigkeit
    >   benennt, die Opus gegenüber Sonnet erfordert. Bei Sonnet oder Haiku: kein
    >   Grund-Feld ausgeben.
@@ -306,7 +306,7 @@ Plan-Datei.
    >   "Arbeitsumgebung vorbereiten"-Block samt `vc-task-start`-Kommando
    >   weglassen.**
    > - **claude-Kommandozeile:** vollständig, z.B.
-   >   `claude --model claude-sonnet-4-6 --effort medium`. Modell **und**
+   >   `claude --model claude-sonnet-5 --effort medium`. Modell **und**
    >   Effort müssen enthalten sein.
    > - **Prompt für Execute-Session:** in den Block einsetzen, mit
    >   konkretem Verifikationsbefehl aus `CLAUDE.md` und ggf.
@@ -395,7 +395,7 @@ Plan-Datei.
 
    Nächste Schritte (außerhalb dieser Session):
    ! /Users/du/develop/projekt/.verdant-gl/scripts/vc-task-start 42 --branch
-     claude --model claude-sonnet-4-6 --effort medium
+     claude --model claude-sonnet-5 --effort medium
    Dann in der neuen Session:
      /task-execute 42
    ```
@@ -408,7 +408,7 @@ Plan-Datei.
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
    Nächste Schritte (außerhalb dieser Session):
-     claude --model claude-sonnet-4-6 --effort medium
+     claude --model claude-sonnet-5 --effort medium
    Dann in der neuen Session:
      /task-execute 42
    ```
@@ -419,7 +419,7 @@ Plan-Datei.
    > **WARNUNG — kein `auto` Permission-Mode:** Das gewählte Modell
    > `claude-haiku-4-5` unterstützt den `auto` Permission-Mode in Claude Code
    > nicht. Die Execute-Session zeigt daher wieder Permission-Prompts. Wer das
-   > vermeiden will, startet die Session stattdessen mit `claude-sonnet-4-6`.
+   > vermeiden will, startet die Session stattdessen mit `claude-sonnet-5`.
 
    Diese Warnung erscheint **nur** bei `claude-haiku-4-5`, nicht bei Sonnet oder Opus.
 
