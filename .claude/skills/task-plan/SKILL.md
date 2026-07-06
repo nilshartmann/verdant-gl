@@ -290,7 +290,7 @@ Plan-Datei.
    > vorgibt.
    >
    > Platzhalter konkret füllen:
-   > - **Modell:** vollständige Model-ID — `claude-opus-4-7`,
+   > - **Modell:** vollständige Model-ID — `claude-opus-4-8`,
    >   `claude-sonnet-4-6` oder `claude-haiku-4-5`.
    >   Wenn du `claude-haiku-4-5` wählst: Füge direkt nach der `**Modell:**`-Zeile
    >   einen Blockquote ein, der darauf hinweist, dass `claude-haiku-4-5` den
@@ -298,7 +298,7 @@ Plan-Datei.
    >   wieder Permission-Prompts erscheinen, und wer das vermeiden will stattdessen
    >   `claude-sonnet-4-6` verwenden soll.
    > - **Effort:** `high`, `medium` oder `low`.
-   > - **Grund:** Nur bei Wahl von `claude-opus-4-7` — füge direkt nach der
+   > - **Grund:** Nur bei Wahl von `claude-opus-4-8` — füge direkt nach der
    >   `**Modell:**`-Zeile einen Satz ein, der die konkrete Ausführungs-Schwierigkeit
    >   benennt, die Opus gegenüber Sonnet erfordert. Bei Sonnet oder Haiku: kein
    >   Grund-Feld ausgeben.
