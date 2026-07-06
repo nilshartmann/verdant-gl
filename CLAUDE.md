@@ -30,6 +30,7 @@ In Handoff-Blöcken und `claude`-Aufrufen immer die vollen IDs verwenden:
 - **Bash-Style:** `#!/usr/bin/env bash`, `set -euo pipefail`, defensiv mit Pfaden (auch mit Spaces).
 - **Skill-Frontmatter:** wenn du einen Skill änderst, halte den `description`-Frontmatter aktuell — Claude-Listing zieht ihn.
 - **Keine API-Calls** gegen Tracker (`gh`, `glab`). Bewusst raus, siehe `docs/design.md`.
+- **Repo-Root cwd-unabhängig:** Root immer per Walk-up nach `.verdant-gl/workflow.md` (bzw. `VERDANT_GL_ROOT`) bestimmen, **nie** `git rev-parse --show-toplevel` — das greift bei verschachtelten inneren Git-Repos daneben. Details: `docs/design.md` → „Repo-Root-Auflösung".
 
 ## Was du nicht reinholst
 

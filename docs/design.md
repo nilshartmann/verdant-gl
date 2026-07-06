@@ -606,6 +606,49 @@ erfahrungsgemäß übergangen.
 
 ---
 
+## Repo-Root-Auflösung (cwd-Unabhängigkeit)
+
+Alle `vc-*`-Skripte und die Skills müssen ihren Repo-Root **cwd-unabhängig**
+und **robust gegen verschachtelte innere Git-Repos** bestimmen. Früher wurde
+dafür durchgängig `git rev-parse --show-toplevel` genutzt — das ist der Fehler:
+Enthält der verdant-gl-Workspace ein inneres Git-Repo (eigenes `.git`, per
+`.gitignore` ausgeblendet) und driftet das cwd der Session dorthin, liefert
+`--show-toplevel` den **inneren** Root. Task-/Feature-/Plan-Dateien landeten
+dann im inneren Repo oder wurden nicht gefunden.
+
+**Auflösungsreihenfolge (Skripte):**
+1. `VERDANT_GL_ROOT` (falls gesetzt) — expliziter Override, wird validiert.
+2. **Walk-up ab cwd** nach dem Anker `.verdant-gl/workflow.md` (dem einzigen
+   Artefakt, das jeder Install committet und das im inneren Repo fehlt).
+3. Sonst **harter Abbruch** — kein „irgendein Git-Repo"-Fallback. Ein cwd
+   außerhalb jedes Workspace ist ein Fehler und soll laut scheitern, nicht
+   still auf dem falschen Repo arbeiten.
+
+Warum Walk-up statt Skript-Anker (`$SCRIPT_DIR/../..`): Der Anker wäre für den
+Nested-Fall korrekt, **bricht aber das Worktree-Modell**. Ein Worktree ist ein
+vollständiger Checkout mit **eigener** committeter `.verdant-gl/`-Kopie; ein
+per PATH aufgerufenes Skript liegt physisch im Haupt-Repo, sein Anker zeigte
+also aufs Haupt-Repo statt auf den Worktree. Der Walk-up ab cwd trifft dagegen
+in **beiden** Fällen richtig: Nested → äußerer Workspace (innerer hat keinen
+Anker), Worktree → Worktree-Root (eigener Anker). In flachen Repos ist er
+verhaltensgleich zu `--show-toplevel`.
+
+Zusätzlich nutzt `vc-task-start` für **alle** Git-Mutationen `git -C
+"$REPO_ROOT"` statt cwd-implizit, damit Branch-/Worktree-Operationen am
+aufgelösten Root ansetzen (`vc-task-finish` tat das bereits).
+
+**Skills:** `/task-plan` ermittelt den Root im Regelfall gar nicht selbst,
+sondern übernimmt den von `vc-plan-context` ausgegebenen `REPO_ROOT`; nur der
+Ausnahme-Fallback (relativer Script-Pfad zeigt ins Leere) nutzt denselben
+Walk-up. `/task-execute` findet die Plan-Datei über das **Glob-Tool** (am
+Workspace-Root verankert, cwd-unabhängig, kein `find docs`) und leitet
+`<projekt-root>` aus dem absoluten `PLAN_PATH` ab (Anteil vor `/docs/`).
+`/commit` und `/docs-update` tragen den Bug nicht: ihre Datei-Discovery läuft
+ohnehin über die am Workspace-Root verankerten `Glob`/`Read`-Tools und ohne
+`--show-toplevel`.
+
+---
+
 ## Bewusst weggelassen
 
 - API-Aufrufe gegen Tracker (`gh`, `glab` o.ä.) — alles lokal

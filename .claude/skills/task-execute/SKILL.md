@@ -25,18 +25,21 @@ wird auf dem aktuellen Branch gearbeitet.
 
 1. **Plan-Datei finden.**
 
-   Zuerst in aktiven Tasks suchen:
-   ```bash
-   find docs -name "<id>-*.plan.md" -not -path "*/done/*"
-   ```
-   Kein Treffer → zusätzlich in `done/` suchen:
-   ```bash
-   find docs -name "<id>-*.plan.md" -path "*/done/*"
-   ```
+   Mit dem **Glob-Tool** suchen (am Workspace-Root verankert, cwd-unabhängig
+   — ein rohes `find docs …` würde bei cwd in einem Unterverzeichnis oder in
+   einem inneren, verschachtelten Git-Repo ins Leere greifen):
+   - Zuerst aktive Tasks: Patterns `docs/tasks/<id>-*.plan.md` und
+     `docs/features/*/tasks/<id>-*.plan.md`, `done/`-Treffer im Modell ausfiltern.
+   - Kein Treffer → zusätzlich in `done/` suchen (Pattern
+     `docs/**/done/<id>-*.plan.md`).
    - Immer noch kein Treffer → Abbruch: `Kein Plan für #<id>. Zuerst /task-plan <id>.`
    - Treffer in `done/`: Hinweis „Task #<id> ist archiviert." und normal weiter.
-   - Pfad merken als `PLAN_PATH`. Daraus ableiten:
-     `TASK_PATH = ${PLAN_PATH%.plan.md}.md`.
+   - Pfad merken als `PLAN_PATH` (das Glob-Tool liefert ihn **absolut**).
+     Daraus ableiten:
+     - `TASK_PATH = ${PLAN_PATH%.plan.md}.md`.
+     - `<projekt-root>` = der Pfad-Anteil **vor** `/docs/` — der äußere
+       verdant-gl-Repo-Root, gebraucht für die absoluten
+       `vc-task-start`/`vc-task-finish`-Aufrufe in Schritt 3 und 6.
 
 2. **Plan lesen.** `PLAN_PATH` mit `Read` einlesen. Sicherstellen, dass
    `## Plan` und `## Handoff` vorhanden sind. Sonst Abbruch mit
@@ -64,7 +67,9 @@ wird auf dem aktuellen Branch gearbeitet.
 
    **Bei Strategie `work`** (Default): aus dem `## Handoff`-Abschnitt die
    Zeile `**Branch-Empfehlung:** …` lesen. Aktuellen Branch
-   (`git rev-parse --abbrev-ref HEAD`) mit der Empfehlung vergleichen:
+   (`git -C <projekt-root> rev-parse --abbrev-ref HEAD` — mit `-C`, damit bei
+   cwd in einem inneren Repo der äußere Repo-Branch verglichen wird, nicht der
+   des inneren) mit der Empfehlung vergleichen:
    - Empfehlung enthält `--worktree`: Pfad sollte
      `~/develop/<repo>-worktrees/task/<id>-…` sein und der Branch
      `task/<id>-…`.
@@ -74,10 +79,10 @@ wird auf dem aktuellen Branch gearbeitet.
    Bei Abweichung **stoppen** und User darauf hinweisen, dass
    `<projekt-root>/.verdant-gl/scripts/vc-task-start <id> [--branch|--worktree]`
    außerhalb von Claude ausgeführt werden muss (und ggf. `cd` in den
-   Worktree). `<projekt-root>` ist der **absolute** Pfad, ermittelt via
-   `git rev-parse --show-toplevel` — kein relativer Pfad, da das cwd der
-   Session in ein Unterverzeichnis gewechselt sein kann. Erst weitermachen,
-   wenn der User bestätigt oder die Umgebung stimmt.
+   Worktree). `<projekt-root>` ist der in Schritt 1 aus `PLAN_PATH` abgeleitete
+   **absolute** Pfad (Anteil vor `/docs/`) — **nicht** `git rev-parse
+   --show-toplevel`, das bei verschachtelten Repos den inneren Root liefert.
+   Erst weitermachen, wenn der User bestätigt oder die Umgebung stimmt.
 
 4. **Operating-Anweisung übernehmen.**
 
@@ -139,11 +144,12 @@ wird auf dem aktuellen Branch gearbeitet.
      ```
      ! <projekt-root>/.verdant-gl/scripts/vc-task-finish --amend <id>
      ```
-     `<projekt-root>` ist der **absolute** Pfad, ermittelt via
-     `git rev-parse --show-toplevel` — nicht der relative Pfad
-     `.verdant-gl/...`. Grund: Der `!`-Befehl läuft im aktuellen cwd der
-     User-Session, das während der Session in ein Unterverzeichnis
-     gewechselt sein kann; ein relativer Pfad schlägt dann fehl.
+     `<projekt-root>` ist der in Schritt 1 aus `PLAN_PATH` abgeleitete
+     **absolute** Pfad (Anteil vor `/docs/`) — **nicht** der relative Pfad
+     `.verdant-gl/...` und **nicht** `git rev-parse --show-toplevel` (das bei
+     verschachtelten Repos den inneren Root liefert). Grund: Der `!`-Befehl
+     läuft im aktuellen cwd der User-Session, das während der Session in ein
+     Unterverzeichnis gewechselt sein kann; ein relativer Pfad schlägt dann fehl.
      (nicht-gepaddete ID, z.B. `42` statt `0042`)
 
    - **Hinweis:** Nacharbeiten und Folgeideen nicht in dieser Session —

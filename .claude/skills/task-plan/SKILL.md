@@ -38,11 +38,19 @@ Plan-Datei.
    an der Programm-Stelle: eine Command-Substitution im `argv[0]` erzwingt
    immer eine Rückfrage („Command name is runtime-determined"), und ein
    PATH-Bare-Name (`vc-plan-context`) ist in der Session-Shell nicht zwingend
-   verfügbar. Nur falls die Session ausnahmsweise in einem Unterverzeichnis
-   gestartet wurde und der relative Pfad ins Leere zeigt: Repo-Root mit
-   `git rev-parse --show-toplevel` ermitteln und das Script mit dem **fertig
-   eingesetzten absoluten Pfad** aufrufen (kostet dann diesen einen Aufruf
-   eine Rückfrage).
+   verfügbar. Nur falls der relative Pfad ins Leere zeigt (cwd in einem
+   Unterverzeichnis oder in einem inneren, verschachtelten Git-Repo):
+   Repo-Root per **Aufwärtssuche nach dem `.verdant-gl/workflow.md`-Anker**
+   ermitteln — **nicht** per `git rev-parse --show-toplevel`, das bei
+   verschachtelten Repos den falschen (inneren) Root liefert:
+
+   ```bash
+   d="$(pwd -P)"; while [[ "$d" != / && ! -f "$d/.verdant-gl/workflow.md" ]]; do d="$(dirname "$d")"; done; echo "$d"
+   ```
+
+   Das Script dann mit dem **fertig eingesetzten absoluten Pfad**
+   `<root>/.verdant-gl/scripts/vc-plan-context <id>` aufrufen (kostet diesen
+   einen Aufruf eine Rückfrage).
 
    Es ersetzt **alle** find-Suchen dieses Skills (Task-Datei,
    referenzierte Tasks, Plan-Kandidaten) durch einen einzigen, statisch
@@ -380,7 +388,9 @@ Plan-Datei.
       1. `! <projekt-root>/.verdant-gl/scripts/vc-task-start <id>` mit dem Flag
          passend zur gewählten Option — **nur bei Strategie `work`**. Bei
          `single` entfällt diese Zeile. `<projekt-root>` ist der **absolute**
-         Pfad (via `git rev-parse --show-toplevel`), nicht relativ: der
+         Pfad — nimm den in Schritt 1 von `vc-plan-context` ausgegebenen
+         `REPO_ROOT` (**nicht** `git rev-parse --show-toplevel`, das bei
+         verschachtelten Repos den inneren Root liefert), nicht relativ: der
          `!`-Befehl läuft im cwd der Session, das in ein Unterverzeichnis
          gewechselt sein kann.
       2. `claude`-Kommando aus dem Handoff (mit Modell und Effort).

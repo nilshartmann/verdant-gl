@@ -21,8 +21,23 @@ if [[ $# -gt 0 ]]; then
   esac
 fi
 
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
-  echo "Fehler: kein Git-Repo im aktuellen Verzeichnis." >&2
+# Repo-Root cwd-unabhängig bestimmen: VERDANT_GL_ROOT-Override, sonst vom cwd
+# aufwärts nach dem .verdant-gl/workflow.md-Anker suchen. Bewusst NICHT
+# `git rev-parse --show-toplevel` — das liefert bei verschachtelten Git-Repos
+# den inneren Repo-Root; der Walk-up stoppt am äußeren verdant-gl-Workspace und
+# verhält sich in Worktree wie flachem Repo identisch.
+if [[ -n "${VERDANT_GL_ROOT:-}" ]]; then
+  REPO_ROOT="$VERDANT_GL_ROOT"
+else
+  REPO_ROOT=""
+  cand="$(pwd -P)"
+  while [[ "$cand" != / ]]; do
+    if [[ -f "$cand/.verdant-gl/workflow.md" ]]; then REPO_ROOT="$cand"; break; fi
+    cand="$(dirname "$cand")"
+  done
+fi
+[[ -n "$REPO_ROOT" && -f "$REPO_ROOT/.verdant-gl/workflow.md" ]] || {
+  echo "Fehler: kein verdant-gl-Workspace gefunden (kein .verdant-gl/workflow.md ab cwd aufwärts)." >&2
   exit 1
 }
 
