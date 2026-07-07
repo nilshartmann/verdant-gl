@@ -240,6 +240,9 @@ Plan-Datei.
    > **Handoff-Vorlage** (`.verdant-gl/templates/handoff.md`):
    > \<Inhalt der Vorlage\>
    >
+   > **Modellkatalog** (`.verdant-gl/models.md`):
+   > \<Inhalt der Datei — verfügbare Modelle mit Kosten und Auswahl-Heuristik\>
+   >
    > **Projektspezifische Planungshinweise** *(nur wenn `.verdant-gl/templates/planning-hints.local.md` vorhanden)*:
    > \<Inhalt der Datei — diese Hinweise haben Vorrang vor generischen Planungsdefaults\>
    >
@@ -275,33 +278,23 @@ Plan-Datei.
    > Bei `single` entfallen im Handoff die `**Branch-Empfehlung:**`-Zeile und
    > der gesamte "Arbeitsumgebung vorbereiten"-Block (siehe unten).
    >
-   > **Modellwahl — Bewertungsmaßstab:** Bewerte **nicht** die abstrakte
-   > Schwierigkeit der Task, sondern die *Rest-Schwierigkeit der
-   > Ausführung gegeben diesen Plan*. Ein guter, detaillierter
-   > Schritt-für-Schritt-Plan senkt die Anforderung an das
-   > Ausführungsmodell erheblich — die anspruchsvolle Denkarbeit ist
-   > dann hier in der Planung bereits geleistet. Wähle deshalb im
-   > Zweifel das **günstigere** Modell und die **niedrigere** Effort-Stufe;
-   > Opus wählen erfordert eine konkrete, unvermeidbare Ausführungs-Schwierigkeit
-   > (z.B. „Plan lässt eine Design-Entscheidung bewusst offen, die erst beim
-   > Implementieren am Code fallen kann" oder „erfordert nicht-lokales
-   > Refactoring über viele Dateien"). „Task ist fachlich komplex" ist
-   > **keine** gültige Begründung, wenn der Plan die Schritte eindeutig
-   > vorgibt.
+   > **Modellwahl:** Wähle Modell und Effort anhand des **Modellkatalogs**
+   > (oben eingebettet, `.verdant-gl/models.md`) — er listet die verfügbaren
+   > Modelle mit Kosten und beschreibt die Auswahl-Heuristik. Kernprinzip:
+   > bewerte die *Rest-Schwierigkeit der Ausführung gegeben diesen Plan*, nicht
+   > die abstrakte Task-Komplexität — ein guter, detaillierter Plan senkt die
+   > Anforderung ans Ausführungsmodell erheblich. Wähle im Zweifel das leichteste
+   > taugliche Modell und die niedrigere Effort-Stufe.
    >
    > Platzhalter konkret füllen:
-   > - **Modell:** vollständige Model-ID — `claude-opus-4-8`,
-   >   `claude-sonnet-4-6` oder `claude-haiku-4-5`.
-   >   Wenn du `claude-haiku-4-5` wählst: Füge direkt nach der `**Modell:**`-Zeile
-   >   einen Blockquote ein, der darauf hinweist, dass `claude-haiku-4-5` den
-   >   `auto` Permission-Mode nicht unterstützt, daher in der Execute-Session
-   >   wieder Permission-Prompts erscheinen, und wer das vermeiden will stattdessen
-   >   `claude-sonnet-4-6` verwenden soll.
+   > - **Modell:** vollständige Model-ID aus dem Modellkatalog, nach dessen
+   >   Heuristik gewählt.
    > - **Effort:** `high`, `medium` oder `low`.
-   > - **Grund:** Nur bei Wahl von `claude-opus-4-8` — füge direkt nach der
+   > - **Grund:** Nur wenn du ein Modell oberhalb des leichtesten tauglichen
+   >   wählst (z.B. Opus oder Fable statt Sonnet) — füge direkt nach der
    >   `**Modell:**`-Zeile einen Satz ein, der die konkrete Ausführungs-Schwierigkeit
-   >   benennt, die Opus gegenüber Sonnet erfordert. Bei Sonnet oder Haiku: kein
-   >   Grund-Feld ausgeben.
+   >   benennt, die das teurere Modell erfordert. Beim leichtesten tauglichen
+   >   Modell: kein Grund-Feld ausgeben.
    > - **Branch-Empfehlung:** *(nur bei Strategie `work`)* `Working-Branch`
    >   (Default `work`), `--branch` (per-Task-Branch) oder `--worktree` —
    >   kurze Begründung; bei Working-Branch reicht "keine Isolation nötig".
@@ -314,7 +307,7 @@ Plan-Datei.
    >   "Arbeitsumgebung vorbereiten"-Block samt `vc-task-start`-Kommando
    >   weglassen.**
    > - **claude-Kommandozeile:** vollständig, z.B.
-   >   `claude --model claude-sonnet-4-6 --effort medium`. Modell **und**
+   >   `claude --model claude-sonnet-5 --effort medium`. Modell **und**
    >   Effort müssen enthalten sein.
    > - **Prompt für Execute-Session:** in den Block einsetzen, mit
    >   konkretem Verifikationsbefehl aus `CLAUDE.md` und ggf.
@@ -405,7 +398,7 @@ Plan-Datei.
 
    Nächste Schritte (außerhalb dieser Session):
    ! /Users/du/develop/projekt/.verdant-gl/scripts/vc-task-start 42 --branch
-     claude --model claude-sonnet-4-6 --effort medium
+     claude --model claude-sonnet-5 --effort medium
    Dann in der neuen Session:
      /task-execute 42
    ```
@@ -418,20 +411,10 @@ Plan-Datei.
    Plan erstellt: docs/tasks/0042-watering-endpoint.plan.md
 
    Nächste Schritte (außerhalb dieser Session):
-     claude --model claude-sonnet-4-6 --effort medium
+     claude --model claude-sonnet-5 --effort medium
    Dann in der neuen Session:
      /task-execute 42
    ```
-
-   Falls das im Handoff gewählte Modell `claude-haiku-4-5` ist, vor den
-   Nächsten Schritten eine deutlich abgesetzte Warnung ausgeben:
-
-   > **WARNUNG — kein `auto` Permission-Mode:** Das gewählte Modell
-   > `claude-haiku-4-5` unterstützt den `auto` Permission-Mode in Claude Code
-   > nicht. Die Execute-Session zeigt daher wieder Permission-Prompts. Wer das
-   > vermeiden will, startet die Session stattdessen mit `claude-sonnet-4-6`.
-
-   Diese Warnung erscheint **nur** bei `claude-haiku-4-5`, nicht bei Sonnet oder Opus.
 
 ## Hinweise
 

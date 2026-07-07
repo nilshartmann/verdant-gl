@@ -36,6 +36,7 @@ Die folgenden Verzeichnisse werden mit --delete synchronisiert
   $DEST/.verdant-gl/scripts/
   $DEST/.verdant-gl/templates/  (ohne --delete; *.local.md bleibt)
   $DEST/.verdant-gl/workflow.md (überschrieben)
+  $DEST/.verdant-gl/models.md   (überschrieben)
 
 EOF
 
@@ -72,6 +73,8 @@ rsync -av \
   "$SRC/templates/" "$DEST/.verdant-gl/templates/"
 
 rsync -av "$SRC/workflow.md" "$DEST/.verdant-gl/workflow.md"
+
+rsync -av "$SRC/models.md" "$DEST/.verdant-gl/models.md"
 
 # Migration: planning-hints.md → planning-hints.local.md (Namenskonvention)
 OLD_HINTS="$DEST/.verdant-gl/templates/planning-hints.md"

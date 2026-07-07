@@ -20,7 +20,7 @@
 {{claude_command}}
 ```
 
-> `{{claude_command}}` ist die vollständige Kommandozeile, vom Plan-Agent komponiert aus den oben gewählten Werten — z.B. `claude --model claude-sonnet-4-6 --effort medium`. Modell *und* Effort müssen immer enthalten sein. Modell-IDs: `claude-opus-4-8`, `claude-sonnet-4-6`, `claude-haiku-4-5`.
+> `{{claude_command}}` ist die vollständige Kommandozeile, vom Plan-Agent komponiert aus den oben gewählten Werten — z.B. `claude --model claude-sonnet-5 --effort medium`. Modell *und* Effort müssen immer enthalten sein. Verfügbare Modell-IDs: siehe `.verdant-gl/models.md`.
 
 (dann in der neuen Session): `/task-execute {{id}}`
 

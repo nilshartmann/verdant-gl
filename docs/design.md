@@ -463,25 +463,32 @@ cd ~/projekte/echtes-projekt
 
 ---
 
-## Modellwahl und `auto` Permission-Mode
+## Modellkatalog
 
-Claude Codes `auto` Permission-Mode (classifier-basiertes automatisches Erlauben
-von Tool-Calls) ist nur mit `claude-sonnet-4-6`, `claude-opus-4-6` und
-`claude-opus-4-7` nutzbar — `claude-haiku-4-5` erfüllt die Modell-Voraussetzung
-nicht. Wählt der Plan-Agent Haiku für die Execute-Session, fällt diese Session
-aus dem `auto` Mode heraus und der User bekommt wieder Permission-Prompts.
+Modell-IDs, Kosten und die Auswahl-Heuristik für `/task-plan` liegen zentral in
+`models.md` (Master-Repo-Root; via `install.sh` nach `.verdant-gl/models.md`
+verteilt) — die **einzige Quelle der Wahrheit** dafür. `README.md`, `CLAUDE.md`,
+der `task-plan`-Skill und die Handoff-Vorlage verweisen darauf, statt IDs zu
+enumerieren; das verhindert das Auseinanderdriften, das vorher zwischen diesen
+Stellen entstand (drei verschiedene Opus-/Sonnet-IDs in verschiedenen Dateien).
 
-**Entscheidung:** Haiku wird **nicht** aus der Empfehlungsliste entfernt. Stattdessen
-zeigt `/task-plan` bei einer Haiku-Empfehlung zwei deutliche Warnungen:
-1. Einen Warnblock direkt in der plan.md (Handoff-Abschnitt) — sichtbar beim
-   späteren Nachlesen.
-2. Eine hervorgehobene Warnung in der Chat-Ausgabe vor den "Nächste Schritte".
+**Manuell gepflegt.** Automatische Ermittlung der von Claude Code unterstützten
+Modelle scheidet aus — keine stabile Quelle im Skill, und das Projekt macht
+bewusst keine API-Calls. Der Katalog ist kurz (wenige Modelle); Pflege ist ein
+Zweizeiler pro neuem Modell.
 
-Die Modellwahl bleibt beim User; die Warnung informiert, ohne zu blockieren.
+**Kosten folgen nicht der Fähigkeits-Klasse.** Die Heuristik liest konkrete
+Output-Kosten aus der Tabelle, statt Kosten an den Tier zu koppeln (z. B. ist
+Sonnet 5 per Token günstiger als Opus 4.8). Der `task-plan`-Skill bekommt den
+Katalog in Schritt 5 ins Plan-Agent-Briefing eingebettet und wählt daraus.
 
-**Begründung:** Die Häufigkeit von Haiku-Empfehlungen soll beobachtet werden.
-Ein Ausbau würde diese Beobachtung verhindern. Die Warnung stellt sicher, dass
-der User die Permission-Mode-Einschränkung kennt und bewusst entscheiden kann.
+**Bewusst geändert — auto-Mode-Warnung entfernt:** Früher warnte `/task-plan`
+bei einer Haiku-Empfehlung, dass `claude-haiku-4-5` den `auto` Permission-Mode
+nicht unterstützt und die Execute-Session dann wieder Permission-Prompts zeigt.
+Diese Warnung ist entfernt: gearbeitet wird faktisch in Sandboxes, wo
+Permission-Prompts ohnehin nicht feuern — die Warnung war damit gegenstandslos.
+(Der separate Bash-Analyzer-Hinweis zum `auto`-Mode bei komplexen Bash-Aufrufen
+ist ein anderes Thema, davon unberührt und bleibt.)
 
 ---
 

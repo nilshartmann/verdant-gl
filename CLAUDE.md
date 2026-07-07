@@ -20,8 +20,10 @@ Wenn du Bash änderst: `bash -n script` für Syntax, dann manuell ausführen. Ke
 
 ## Modell-IDs
 
-In Handoff-Blöcken und `claude`-Aufrufen immer die vollen IDs verwenden:
-`claude-opus-4-7`, `claude-sonnet-4-6`, `claude-haiku-4-5`.
+Verfügbare Modelle, IDs und Kosten stehen zentral in `models.md` (Root; via
+`install.sh` nach `.verdant-gl/models.md`) — die einzige Quelle der Wahrheit.
+Nicht anderswo enumerieren, sondern darauf verweisen. In Handoff-Blöcken und
+`claude`-Aufrufen immer die vollen IDs aus dem Katalog verwenden.
 
 ## Konventionen
 

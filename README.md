@@ -145,10 +145,11 @@ Claude (typisch Opus) erstellt den Implementierungsplan. Der Skill
 liest automatisch das zugehörige Task-Dokument (`0042-….md`) als
 Eingabe. Der Plan-Agent schreibt `docs/tasks/0042-…plan.md` mit
 `## Plan` und `## Handoff`. Im Handoff steht das empfohlene Modell
-für die Execute-Session.
+für die Execute-Session — der Plan-Agent wählt es aus dem Modellkatalog
+`.verdant-gl/models.md` (verfügbare Modelle mit Kosten und Auswahl-Heuristik).
 
 ```bash
-claude --model claude-opus-4-7 --effort medium
+claude --model claude-opus-4-8 --effort medium
 > /task-plan 42
 ```
 
@@ -164,7 +165,7 @@ danach neue Claude-Instanz mit dem Modell aus dem Handoff starten.
 
 ```bash
 vc-task-start 42 --branch         # nur bei Strategie 'work'; bzw. --worktree oder ohne Flag
-claude --model claude-sonnet-4-6 --effort medium
+claude --model claude-sonnet-5 --effort medium
 > /task-execute 42
 ```
 
