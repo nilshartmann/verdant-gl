@@ -63,6 +63,13 @@ make_slug() {
 }
 
 SLUG="$(make_slug "$NAME")"
+
+# 'done' ist als Archivordner (docs/features/done/) reserviert.
+if [[ "$SLUG" == "done" ]]; then
+  echo "Fehler: 'done' ist als Feature-Slug reserviert (Archivordner docs/features/done/)." >&2
+  exit 1
+fi
+
 DATE="$(date +%Y-%m-%d)"
 FEATURE_DIR="$REPO_ROOT/docs/features/$SLUG"
 

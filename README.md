@@ -219,6 +219,16 @@ Archiv-Commit. Kein automatischer Merge nach main.
 .verdant-gl/scripts/vc-task-finish 42
 ```
 
+**Feature abschließen:** Sind alle Tasks eines Features erledigt, archiviert
+`vc-feature-finish <feature>` den ganzen Ordner nach `docs/features/done/`
+(Archiv-Commit, kein Auto-Merge). Bei noch offenen Tasks bricht es ab;
+`--allow-open-tasks` archiviert sie unverändert mit — z.B. für Tasks, die
+auf anderem Weg erledigt wurden und nur zur Doku mitwandern sollen.
+
+```bash
+.verdant-gl/scripts/vc-feature-finish user-onboarding
+```
+
 ## Komponenten
 
 ### Skills (`.claude/skills/`)
@@ -239,6 +249,7 @@ Archiv-Commit. Kein automatischer Merge nach main.
 | `vc-task-start <id> [--branch\|--worktree]` | Branch wechseln (richtet sich nach Branch-Strategie; `single` = kein Wechsel) |
 | `vc-task-finish <id>` | Task + Plan nach `done/`, Archiv-Commit |
 | `vc-feature-new "<name>"` | Feature-Ordner mit README anlegen |
+| `vc-feature-finish [--allow-open-tasks] <feature>` | Feature-Ordner nach `docs/features/done/`, Archiv-Commit. Bricht bei offenen Tasks ab, `--allow-open-tasks` archiviert sie mit |
 | `vc-plan-context <id>` | _Skill-intern:_ bündelt die Datei-Suchen von `/task-plan` (Task-Datei, referenzierte Tasks, Plan-Kandidaten) in einem Aufruf — spart Permission-Rückfragen. Nicht von Hand aufrufen. |
 
 ### Templates (`.verdant-gl/templates/`)

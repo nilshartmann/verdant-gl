@@ -120,7 +120,10 @@ if [[ "$AMEND" -eq 1 ]]; then
   git -C "$REPO_ROOT" commit --amend --no-edit
 else
   printf "Letzten Commit amenden? [a=amend, Enter=neuer Commit]: "
-  read -r COMMIT_MODE </dev/tty
+  # EOF / kein TTY (nicht-interaktiver Aufruf) → wie Enter behandeln, damit nach
+  # dem mv nicht unter set -e abgebrochen wird und Task/Plan verschoben, aber
+  # uncommittet zurückbleiben.
+  read -r COMMIT_MODE </dev/tty || COMMIT_MODE=""
   if [[ "$COMMIT_MODE" == "a" || "$COMMIT_MODE" == "A" ]]; then
     git -C "$REPO_ROOT" commit --amend --no-edit
   fi

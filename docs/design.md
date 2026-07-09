@@ -17,7 +17,7 @@
 | Hosting | GitHub | beliebig — rein als Code-Host, keine API-Zugriffe |
 | MRs/PRs | Pro Task ein PR nach main | **Keine MRs**, Working-Branch-Modell |
 | Branches | Pro Task ein Branch + Worktree | **Working-Branch `work`**, Per-Task-Branch nur optional |
-| Skill-Anzahl | 14 Skills | **4 Skills + 6 Bash-Scripts** |
+| Skill-Anzahl | 14 Skills | **4 Skills + 7 Bash-Scripts** |
 | Footprint im Projekt | `.claude/`, `.github/`, `WORKFLOW.md`, `.verdant-cc/` | **`.claude/`, `.verdant-gl/` und `CLAUDE.md`** |
 | Sync | Git Subtree + Sync-Script | **rsync von lokalem Master-Repo** |
 | Plattform | OS-agnostisch | **Nur macOS** |
@@ -41,11 +41,11 @@
 | ID-Vergabe | Global eindeutig, 4-stellig zero-padded (`0042`); Counter-Datei `.verdant-gl/task-sequence` | Eindeutig im Commit-Prefix `#42:`, überlebt Umzüge; Counter verhindert Kollisionen bei verzögertem Commit |
 | Status-Tracking | Ordner-basiert (`done/` für erledigt) | Keine Frontmatter-Pflege, visuell durch `ls` |
 | `ideas/`-Trichter | weg | Solo-Setup, schärfen geht von Hand |
-| Features | Optional, als Ordner mit `README.md` + eigenem `tasks/`-Unterordner | Lockere Klammer, kein eigener Skill |
+| Features | Optional, als Ordner mit `README.md` + eigenem `tasks/`-Unterordner; Abschluss via `vc-feature-finish` (Ordner nach `docs/features/done/`) | Lockere Klammer, kein eigener Skill — Archiv-Übergang symmetrisch zu `vc-task-finish` |
 | Branching | Pro Projekt wählbare Branch-Strategie (`.verdant-gl/templates/config.local.md`): `work` (Default — Working-Branch `work`, Per-Task-Branch/Worktree optional) oder `single` (alles auf dem aktuellen Branch) | `work` reduziert Overhead bei Solo; `single` für Projekte, die nur einen Branch nutzen, ohne Branch-Mechanik |
 | Merge nach main | Manuell, kein Skript | Kein MR-Zwang, du entscheidest |
 | Skill-Anzahl | 4 Skills | `/task-plan`, `/task-execute`, `/commit`, `/docs-update` |
-| Mechanik | 6 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new` (vom User aufgerufen); `vc-plan-context` (skill-intern, von `/task-plan` aufgerufen) |
+| Mechanik | 7 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new`, `vc-feature-finish` (vom User aufgerufen); `vc-plan-context` (skill-intern, von `/task-plan` aufgerufen) |
 | Commit-Format | `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)`; Mehrfach-Refs als `Refs:`-Trailer | Externe Ref (Jira) prominent für Release-Planning, interne ID konsistent am Ende |
 | Extern-Tracker-Referenz | Optionales Feld `**Extern:**` im Task/Feature, Jira-Format `[A-Z][A-Z0-9]+-[0-9]+` | Brücke zu Jira ohne API-Call; bewusst freitext und nicht validiert |
 | Plattform | macOS-only | Vereinfachung |
@@ -72,6 +72,7 @@ verdant-gl/
 │     ├─ vc-task-start
 │     ├─ vc-task-finish
 │     ├─ vc-feature-new
+│     ├─ vc-feature-finish
 │     └─ vc-plan-context        ← skill-intern (von /task-plan genutzt)
 ├─ templates/
 │  ├─ task.md                         ← Task-File-Template
@@ -100,12 +101,14 @@ echtes-projekt/
    │  └─ done/
    │     └─ 0041-cleanup-logging.md
    └─ features/
-      └─ auth-revamp/
-         ├─ README.md
-         └─ tasks/
-            ├─ 0050-add-jwt.md
-            ├─ 0050-add-jwt.plan.md
-            └─ done/
+      ├─ auth-revamp/
+      │  ├─ README.md
+      │  └─ tasks/
+      │     ├─ 0050-add-jwt.md
+      │     ├─ 0050-add-jwt.plan.md
+      │     └─ done/
+      └─ done/                          ← abgeschlossene Features (vc-feature-finish)
+         └─ old-onboarding/
 ```
 
 ---
@@ -263,6 +266,46 @@ Alle Scripts in `.verdant-gl/scripts/` (im Zielprojekt), ausführbar (`chmod +x`
 3. `docs/features/<slug>/` anlegen mit `tasks/` und `tasks/done/`.
 4. `README.md` aus Template kopieren, Platzhalter ersetzen (`{{name}}` = gestrippter Name, `{{slug}}`, `{{extern}}`, `{{date}}`).
 5. Pfad ausgeben.
+
+Der Slug `done` wird abgewiesen — er ist als Archivordner reserviert (siehe `vc-feature-finish`).
+
+### `vc-feature-finish [--allow-open-tasks] [--amend] <feature>`
+
+Pendant zu `vc-task-finish` auf Feature-Ebene — stellt die Symmetrie
+„anlegen/abschließen" her, die bei Features vorher fehlte (`vc-feature-new`
+existierte, ein Abschluss nicht). Kein Skill: bleibt im Rahmen der
+„4 Skills"-Reduktion, gehört als reine Mechanik zu den Scripts (analog dazu,
+dass `vc-feature-new` trotz weggelassener Feature-*Skills* ein Script ist).
+
+`<feature>` ist der Feature-Slug oder ein Pfad auf den Feature-Ordner
+(trailing Slash und `docs/features/`-Prefix werden gestrippt, Basename genommen).
+
+**Funktion:**
+1. Repo-Root cwd-unabhängig auflösen (Walk-up nach `.verdant-gl/workflow.md`,
+   nicht `git rev-parse`), Slug ableiten, Feature-Ordner-Existenz prüfen. Ziel
+   `docs/features/done/<slug>/` darf noch nicht existieren.
+2. Uncommittete Änderungen prüfen (`git status --porcelain`, untracked ignoriert);
+   sonst Abbruch — wie `vc-task-finish`.
+3. Offene Tasks ermitteln: `*.md` direkt unter `tasks/` (nicht `tasks/done/`,
+   nicht `*.plan.md`). Gibt es welche und **kein** `--allow-open-tasks`: Abbruch
+   mit Auflistung. Mit `--allow-open-tasks`: Hinweis + Weitermachen; die offenen
+   Tasks wandern **unverändert** (bleiben in `tasks/`) mit dem Ordner nach `done/`
+   — bewusst, als Doku-Spur für Tasks, die nie umgesetzt wurden (z.B. anderweitig
+   erledigt).
+4. Extern-Refs aus der Feature-`README.md` ziehen (`**Extern:**`, Jira-Format) —
+   **vor** dem `mv`.
+5. Ganzen Ordner `docs/features/<slug>/` → `docs/features/done/<slug>/` verschieben.
+6. Archiv-Commit: `<EXTERN>: archive feature (<slug>)` bzw. `archive feature (<slug>)`,
+   Mehrfach-Refs als `Refs:`-Trailer. Da Features **keine numerische ID** haben,
+   steht bewusst der `<slug>` im Subject statt `(#<id>)`. `--amend` hängt an den
+   letzten Commit an (ohne Nachfrage), sonst interaktive Abfrage wie
+   `vc-task-finish`; EOF/kein TTY wird wie „neuer Commit" behandelt, damit nach
+   dem `mv` unter `set -e` nichts uncommittet zurückbleibt.
+7. **Kein** Auto-Merge nach main.
+
+Kollidiert nicht mit `vc-task-list`: dessen Glob `docs/features/*/tasks/` trifft
+`docs/features/done/<slug>/tasks/` nicht, archivierte Features verschwinden also
+aus der Liste.
 
 ### `vc-plan-context <id>` *(skill-intern — von `/task-plan` aufgerufen, nicht vom User)*
 

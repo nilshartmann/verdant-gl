@@ -1,6 +1,6 @@
 # verdant-gl — für Claude
 
-`verdant-gl` ist Workflow-Tooling, kein Anwendungsprojekt: 4 Skills + 6 Bash-Scripts + 3 Templates + Installer. Das ist alles.
+`verdant-gl` ist Workflow-Tooling, kein Anwendungsprojekt: 4 Skills + 7 Bash-Scripts + 3 Templates + Installer. Das ist alles.
 
 ## Wenn du hier arbeitest
 

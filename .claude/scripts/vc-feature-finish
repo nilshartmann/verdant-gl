@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'EOF'
+Usage: vc-feature-finish [--allow-open-tasks] [--amend] <feature>
+
+Archiviert ein Feature: verschiebt den kompletten Feature-Ordner
+docs/features/<slug>/ nach docs/features/done/<slug>/ und legt einen
+Archiv-Commit an. Voraussetzung: keine uncommitteten Änderungen.
+Kein automatischer Merge nach main.
+
+<feature> ist der Feature-Slug (z.B. user-onboarding) oder ein Pfad
+auf den Feature-Ordner (z.B. docs/features/user-onboarding/).
+
+Per Default bricht das Script ab, wenn direkt unter tasks/ noch offene
+Tasks liegen (also nicht in tasks/done/). Mit --allow-open-tasks wird
+trotzdem archiviert; die offenen Tasks wandern unverändert mit dem
+Feature-Ordner nach done/ — z.B. für Tasks, die nie umgesetzt werden,
+weil sie auf anderem Weg erledigt wurden.
+
+Optionen:
+  --allow-open-tasks   Auch archivieren, wenn noch offene Tasks existieren.
+  --amend              Letzten Commit amenden (ohne Nachfrage).
+  -h, --help           Diese Hilfe anzeigen.
+
+Beispiele:
+  vc-feature-finish user-onboarding
+  vc-feature-finish --allow-open-tasks user-onboarding
+  vc-feature-finish --amend docs/features/user-onboarding/
+EOF
+}
+
+[[ $# -lt 1 ]] && { usage; exit 1; }
+
+AMEND=0
+ALLOW_OPEN=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --amend) AMEND=1; shift ;;
+    --allow-open-tasks) ALLOW_OPEN=1; shift ;;
+    --) shift; break ;;
+    -*) echo "Fehler: unbekannte Option '$1'." >&2; usage; exit 1 ;;
+    *) break ;;
+  esac
+done
+
+[[ $# -lt 1 ]] && { usage; exit 1; }
+
+RAW_FEATURE="$1"
+
+# Repo-Root cwd-unabhängig bestimmen: VERDANT_GL_ROOT-Override, sonst vom cwd
+# aufwärts nach dem .verdant-gl/workflow.md-Anker suchen. Bewusst NICHT
+# `git rev-parse --show-toplevel` — das liefert bei verschachtelten Git-Repos
+# den inneren Repo-Root; der Walk-up stoppt am äußeren verdant-gl-Workspace und
+# verhält sich in Worktree wie flachem Repo identisch.
+if [[ -n "${VERDANT_GL_ROOT:-}" ]]; then
+  REPO_ROOT="$VERDANT_GL_ROOT"
+else
+  REPO_ROOT=""
+  cand="$(pwd -P)"
+  while [[ "$cand" != / ]]; do
+    if [[ -f "$cand/.verdant-gl/workflow.md" ]]; then REPO_ROOT="$cand"; break; fi
+    cand="$(dirname "$cand")"
+  done
+fi
+[[ -n "$REPO_ROOT" && -f "$REPO_ROOT/.verdant-gl/workflow.md" ]] || {
+  echo "Fehler: kein verdant-gl-Workspace gefunden (kein .verdant-gl/workflow.md ab cwd aufwärts)." >&2
+  exit 1
+}
+
+# Feature-Slug aus Argument ableiten: trailing Slash weg, docs/features/-Prefix
+# strippen, Basename nehmen — akzeptiert sowohl Slug als auch Ordner-Pfad.
+SLUG="${RAW_FEATURE%/}"
+SLUG="${SLUG##*/}"
+
+if [[ -z "$SLUG" || "$SLUG" == "done" ]]; then
+  echo "Fehler: '$RAW_FEATURE' ist kein gültiger Feature-Slug." >&2
+  exit 1
+fi
+
+FEATURE_DIR="$REPO_ROOT/docs/features/$SLUG"
+if [[ ! -d "$FEATURE_DIR" ]]; then
+  echo "Fehler: Feature-Ordner nicht gefunden: docs/features/$SLUG/" >&2
+  exit 1
+fi
+
+DONE_PARENT="$REPO_ROOT/docs/features/done"
+DEST_DIR="$DONE_PARENT/$SLUG"
+if [[ -e "$DEST_DIR" ]]; then
+  echo "Fehler: Ziel existiert bereits: docs/features/done/$SLUG/" >&2
+  exit 1
+fi
+
+# Uncommittete Änderungen prüfen (untracked Dateien ignorieren — nur staged/modified relevant)
+if git -C "$REPO_ROOT" status --porcelain | grep -qv "^??"; then
+  echo "Fehler: es gibt uncommittete Änderungen. Bitte zuerst committen." >&2
+  git -C "$REPO_ROOT" status --short | grep -v "^??" >&2
+  exit 1
+fi
+
+# Offene Tasks: *.md direkt unter tasks/ (nicht tasks/done/, nicht *.plan.md)
+OPEN_TASKS=()
+if [[ -d "$FEATURE_DIR/tasks" ]]; then
+  while IFS= read -r -d '' f; do
+    OPEN_TASKS+=("$f")
+  done < <(find "$FEATURE_DIR/tasks" -maxdepth 1 -name "*.md" -not -name "*.plan.md" -print0 2>/dev/null)
+fi
+
+if [[ ${#OPEN_TASKS[@]} -gt 0 ]]; then
+  if [[ "$ALLOW_OPEN" -eq 0 ]]; then
+    echo "Fehler: Feature '$SLUG' hat noch ${#OPEN_TASKS[@]} offene(n) Task(s) (nicht in tasks/done/):" >&2
+    for t in "${OPEN_TASKS[@]}"; do
+      echo "  ${t#$REPO_ROOT/}" >&2
+    done
+    echo "" >&2
+    echo "Erst abschließen (vc-task-finish <id>) oder mit --allow-open-tasks archivieren." >&2
+    exit 1
+  fi
+  echo "Hinweis: ${#OPEN_TASKS[@]} offene(r) Task(s) werden unverändert mit archiviert:"
+  for t in "${OPEN_TASKS[@]}"; do
+    echo "  ${t#$REPO_ROOT/}"
+  done
+  echo ""
+fi
+
+# Extern-Refs aus der Feature-README extrahieren (VOR dem mv), Jira-Format PREFIX-NUMBER
+EXTERN_REFS=()
+if [[ -f "$FEATURE_DIR/README.md" ]]; then
+  EXTERN_LINE="$(grep -m1 '^\*\*Extern:\*\*' "$FEATURE_DIR/README.md" || true)"
+  if [[ -n "$EXTERN_LINE" ]]; then
+    while read -r ref; do
+      [[ -n "$ref" ]] && EXTERN_REFS+=("$ref")
+    done < <(echo "$EXTERN_LINE" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+' || true)
+  fi
+fi
+
+# Feature-Ordner verschieben
+mkdir -p "$DONE_PARENT"
+mv "$FEATURE_DIR" "$DEST_DIR"
+echo "Verschoben: docs/features/$SLUG/ → docs/features/done/$SLUG/"
+
+git -C "$REPO_ROOT" add "$DEST_DIR" "$FEATURE_DIR" 2>/dev/null || true
+
+# HEAD-Commit anzeigen und ggf. fragen: amend oder neuer Commit
+HEAD_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
+HEAD_MSG="$(git -C "$REPO_ROOT" log -1 --pretty=%s)"
+echo ""
+echo "HEAD: ${HEAD_SHA} ${HEAD_MSG}"
+echo ""
+
+COMMIT_MODE=""
+if [[ "$AMEND" -eq 1 ]]; then
+  git -C "$REPO_ROOT" commit --amend --no-edit
+else
+  printf "Letzten Commit amenden? [a=amend, Enter=neuer Commit]: "
+  # EOF / kein TTY (nicht-interaktiver Aufruf) → wie Enter behandeln, damit nach
+  # dem mv nicht unter set -e abgebrochen wird und das Feature verschoben,
+  # aber uncommittet zurückbleibt.
+  read -r COMMIT_MODE </dev/tty || COMMIT_MODE=""
+  if [[ "$COMMIT_MODE" == "a" || "$COMMIT_MODE" == "A" ]]; then
+    git -C "$REPO_ROOT" commit --amend --no-edit
+  fi
+fi
+
+if [[ "$AMEND" -ne 1 ]] && [[ "$COMMIT_MODE" != "a" && "$COMMIT_MODE" != "A" ]]; then
+  # Subject: <EXTERN>: archive feature (<slug>) oder archive feature (<slug>).
+  # Features haben keine numerische ID — bewusst der Slug statt (#<id>).
+  if [[ ${#EXTERN_REFS[@]} -gt 0 ]]; then
+    SUBJECT="${EXTERN_REFS[0]}: archive feature (${SLUG})"
+  else
+    SUBJECT="archive feature (${SLUG})"
+  fi
+
+  # Bei mehreren Extern-Refs: Refs:-Trailer mit den restlichen
+  if [[ ${#EXTERN_REFS[@]} -gt 1 ]]; then
+    REST=""
+    for ref in "${EXTERN_REFS[@]:1}"; do
+      [[ -n "$REST" ]] && REST="$REST, "
+      REST="$REST$ref"
+    done
+    git -C "$REPO_ROOT" commit -m "$SUBJECT" -m "Refs: $REST"
+  else
+    git -C "$REPO_ROOT" commit -m "$SUBJECT"
+  fi
+fi
+
+echo ""
+echo "✓ Feature '${SLUG}' archiviert."
+echo ""
+echo "Nächste Schritte (manuell, je nach Reife des 'work'-Branch):"
+echo "  git switch main && git merge work    — Änderungen nach main übernehmen"
+echo "  vc-task-list                          — verbleibende offene Tasks anzeigen"
