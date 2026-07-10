@@ -70,18 +70,12 @@ Plan-Datei.
    `=== PLAN CANDIDATES ===`) werden in den Schritten 1b, 3 und 3b
    verwendet — **kein** weiterer `find`-Aufruf nötig.
 
-1a. **Task-Inhalt anzeigen und bestätigen.**
+1a. **Task-Datei einlesen.**
 
-   Task-Datei mit dem `Read`-Tool einlesen und den **rohen Dateiinhalt
-   unverändert** im Chat ausgeben — als Markdown-Fenced-Block mit
-   ` ```markdown `. Kein Umformulieren, keine Zusammenfassung,
-   kein Weglassen.
-
-   Danach fragen:
-
-   > Soll ich jetzt mit Klärung und Planung für Task #\<id\> beginnen? (j/n)
-
-   Bei „n": Abbruch. Bei „j": mit Schritt 1b weitermachen.
+   Task-Datei (`TASK_PATH`) mit dem `Read`-Tool einlesen — der vollständige,
+   unveränderte Inhalt fließt in Schritt 5 als **Task-Beschreibung** ins
+   Agent-Briefing ein. **Keine** Anzeige im Chat, **keine** Rückfrage: direkt
+   mit Schritt 1b weitermachen.
 
 1b. **Referenzierte Tasks einlesen.**
 
