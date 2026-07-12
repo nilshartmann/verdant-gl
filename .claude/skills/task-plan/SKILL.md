@@ -308,9 +308,12 @@ Plan-Datei.
    >   task-spezifischen Hinweisen.
    >
    > Schreibe das Ergebnis als vollständigen Markdown-Inhalt für die
-   > Plan-Datei. Beginne mit `# Plan: <Titel> (#<id>)`, danach die
-   > beiden Abschnitte `## Plan` und `## Handoff`. Gib **nur** den
-   > Datei-Inhalt zurück — kein Vorwort, kein Nachwort.
+   > Plan-Datei. Beginne mit `# Plan: <Titel> (#<id>)`, danach **genau**
+   > die beiden Abschnitte `## Plan` und `## Handoff` — **keine weiteren
+   > `##`-Abschnitte**, insbesondere **keine** „Critical Files"/„Kritische
+   > Dateien"-Sektion; welche Dateien angelegt oder geändert werden, gehört
+   > in die Plan-Schritte. Gib **nur** den Datei-Inhalt zurück — kein
+   > Vorwort, kein Nachwort.
 
 6. **Plan-Datei schreiben.**
 
