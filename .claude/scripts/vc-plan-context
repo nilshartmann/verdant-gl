@@ -143,11 +143,23 @@ feat_tmp="$(mktemp)"
 repo_tmp="$(mktemp)"
 trap 'rm -f "$feat_tmp" "$repo_tmp"' EXIT
 
+# mtime lesen und Epoch formatieren — BSD (macOS) und GNU (Linux) getrennt.
+# Erkennung über `stat -c`: GNU akzeptiert es, BSD lehnt die Option mit Fehler
+# ab. So laufen die Plan-Kandidaten-Sortierung auch unter Linux, statt dort
+# still leere Listen zu liefern (stat -f / date -r <epoch> sind BSD-only).
+if stat -c '%Y' . >/dev/null 2>&1; then
+  file_mtime()    { stat -c '%Y' "$1"; }        # GNU coreutils
+  epoch_to_date() { date -d "@$1" +%Y-%m-%d; }
+else
+  file_mtime()    { stat -f '%m' "$1"; }        # BSD
+  epoch_to_date() { date -r "$1" +%Y-%m-%d; }
+fi
+
 FEATURE_TASKS_DIR=""
 [[ -n "$FEATURE_NAME" ]] && FEATURE_TASKS_DIR="$DOCS_DIR/features/$FEATURE_NAME/tasks"
 
 while IFS= read -r -d '' f; do
-  epoch="$(stat -f '%m' "$f" 2>/dev/null)" || continue
+  epoch="$(file_mtime "$f" 2>/dev/null)" || continue
   if [[ -n "$FEATURE_TASKS_DIR" && "$f" == "$FEATURE_TASKS_DIR/"* ]]; then
     printf '%s\t%s\n' "$epoch" "$f" >> "$feat_tmp"
   else
@@ -157,7 +169,7 @@ done < <(find "$DOCS_DIR" -name "*.plan.md" -not -name "${ID}-*.plan.md" -print0
 
 emit_line() { # prefix epoch path
   local prefix="$1" epoch="$2" path="$3"
-  printf '%s\t%s\t%s\n' "$prefix" "$(rel "$path")" "$(date -r "$epoch" +%Y-%m-%d)"
+  printf '%s\t%s\t%s\n' "$prefix" "$(rel "$path")" "$(epoch_to_date "$epoch")"
 }
 
 # Feature-Pläne: alle, mtime desc

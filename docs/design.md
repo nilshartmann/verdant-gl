@@ -48,7 +48,7 @@
 | Mechanik | 7 Bash-Scripts | `vc-task-new`, `vc-task-list`, `vc-task-start`, `vc-task-finish`, `vc-feature-new`, `vc-feature-finish` (vom User aufgerufen); `vc-plan-context` (skill-intern, von `/task-plan` aufgerufen) |
 | Commit-Format | `<EXTERN>: <Subject> (#<id>)` bzw. `<Subject> (#<id>)`; Mehrfach-Refs als `Refs:`-Trailer | Externe Ref (Jira) prominent für Release-Planning, interne ID konsistent am Ende |
 | Extern-Tracker-Referenz | Optionales Feld `**Extern:**` im Task/Feature, Jira-Format `[A-Z][A-Z0-9]+-[0-9]+` | Brücke zu Jira ohne API-Call; bewusst freitext und nicht validiert |
-| Plattform | macOS-only | Vereinfachung |
+| Plattform | primär macOS (nur dort getestet), aber GNU-only-Konstrukte gemieden; BSD-Abhängigkeit in `vc-plan-context` per BSD/GNU-Weiche abgefangen | Vereinfachung ohne Portabilitäts-Garantie/CI |
 | Sync | `rsync` aus Master, manuell | Eine Quelle der Wahrheit |
 | Override-Mechanismus | `*.local.md` für Templates pro Projekt | Anpassbarkeit ohne Master-Edits |
 
@@ -714,7 +714,11 @@ ohnehin über die am Workspace-Root verankerten `Glob`/`Read`-Tools und ohne
 - Priority-/Komponente-/Art-Label
 - Subtree-Einbindung, Issue-Templates, GitHub-Actions-Files
 - Dashboard-Anbindung
-- Multi-Plattform (nur macOS — `rsync`, `chmod`, etc. dürfen macOS-spezifisch sein)
+- Multi-Plattform als Garantie/CI (Entwicklung + Tests laufen nur auf macOS).
+  Faktisch sind die Scripts aber weitgehend portabel: sie vermeiden GNU-only-
+  Konstrukte, und die einzige echte BSD-Abhängigkeit (`stat`/`date` in
+  `vc-plan-context`) ist über eine BSD/GNU-Weiche abgefangen. Linux dürfte
+  laufen — nur ohne Zusage.
 - Co-Authored-By / Claude-Hinweis in Commits
 - Read-only-Bash-Hook zur Permission-Prompt-Reduktion — projektspezifisch, gehört ins Zielprojekt (siehe „Explorationsstil des Plan-Agenten")
 

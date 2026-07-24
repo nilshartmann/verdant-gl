@@ -375,5 +375,8 @@ Worktree — beide Claude-Instanzen können parallel offen bleiben.
 - **Extern-Refs:** optionales Feld `**Extern:**` im Task/Feature für
   Jira-IDs (`PROJ-123`). Mehrere kommagetrennt. Wird automatisch in
   Commits übernommen.
-- **Plattform:** macOS-only. `rsync`, `chmod`, `find -E`, Bash 3.2.
+- **Plattform:** primär macOS (nur dort getestet). Die Scripts vermeiden aber
+  GNU-only-Konstrukte; die einzige BSD-Abhängigkeit (`stat`/`date` in
+  `vc-plan-context`) ist über eine BSD/GNU-Weiche abgefangen, daher unter Linux
+  vermutlich lauffähig — ohne Garantie. Angenommen: `rsync`, Bash 3.2+.
 - **Offline-fähig:** keine API-Aufrufe gegen externe Tracker.

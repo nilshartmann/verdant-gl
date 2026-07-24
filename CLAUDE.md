@@ -27,7 +27,7 @@ Nicht anderswo enumerieren, sondern darauf verweisen. In Handoff-Blöcken und
 
 ## Konventionen
 
-- **Plattform:** macOS-only. `rsync`, BSD-`find`, Bash 3.2 sind ok; GNU-Tools nicht voraussetzen.
+- **Plattform:** primär macOS (nur dort getestet), keine Portabilitäts-Garantie/CI. Trotzdem GNU-only-Konstrukte meiden — die Scripts sind faktisch weitgehend portabel. Einzige echte BSD-Abhängigkeit (`stat -f`/`date -r <epoch>` in `vc-plan-context`) ist über eine BSD/GNU-Weiche abgefangen; bleib bei dem Muster, wenn du plattformspezifische Tools brauchst. `rsync`, Bash 3.2+ vorausgesetzt.
 - **Commits:** englisch, Imperativ. Subject-Format: `<EXTERN>: <Subject> (#<id>)` wenn Extern-Ref im Task gepflegt, sonst `<Subject> (#<id>)`. Mehrere Extern-Refs → erster im Subject, restliche als `Refs:`-Trailer. Kein `Co-Authored-By`, kein Claude-Hinweis.
 - **Bash-Style:** `#!/usr/bin/env bash`, `set -euo pipefail`, defensiv mit Pfaden (auch mit Spaces).
 - **Skill-Frontmatter:** wenn du einen Skill änderst, halte den `description`-Frontmatter aktuell — Claude-Listing zieht ihn.
