@@ -199,3 +199,7 @@ if [[ "$repo_count" -gt 0 ]]; then
     [[ "$repo_limit" -gt 0 && "$shown" -ge "$repo_limit" ]] && break
   done < <(sort -t$'\t' -k1,1nr "$repo_tmp")
 fi
+
+# Sauberer Exit — sonst bestimmt der letzte `[[ … ]] && break` oben (false,
+# wenn kein Limit greift) den Exit-Code des Scripts (→ 1 trotz Erfolg).
+exit 0

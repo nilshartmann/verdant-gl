@@ -12,7 +12,19 @@
 
 End-to-End-Test gegen ein separates Test-Repo (z.B. `~/develop/verdant-gl-test/`): leer initialisieren, `~/develop/verdant-gl/install.sh` laufen lassen, dann `vc-task-new`, `/task-plan`, `/task-execute`, `/commit`, `vc-task-finish` durchspielen. Test-Repo nicht ins Master mergen.
 
-Wenn du Bash änderst: `bash -n script` für Syntax, dann manuell ausführen. Keine Test-Suite — es gibt keine.
+Automatisiert: `test/smoke.sh` spielt den kompletten Bash-Script-Durchlauf
+(install → task/feature anlegen → list → plan-context → finish) in einem
+Wegwerf-Repo durch und prüft u.a. den Portabilitätskern von `vc-plan-context`
+(mtime-Sortierung, Datumsspalte). Läuft auf macOS direkt und auf Linux via
+Docker (`docker run --rm -v "$PWD":/repo -w /repo debian:bookworm-slim bash -c
+'apt-get update -qq && apt-get install -y -qq git rsync >/dev/null && test/smoke.sh'`)
+— dasselbe grüne Ergebnis auf beiden Plattformen belegt die BSD/GNU-Weiche.
+Die Skills (`/task-plan` etc.) deckt das bewusst nicht ab — sie brauchen eine
+echte Claude-Session und sind plattform-unkritisch.
+
+Wenn du Bash änderst: `bash -n script` für Syntax, dann `test/smoke.sh` (und
+bei plattformkritischen Änderungen den Docker-Lauf). Darüber hinaus keine
+weitere Test-Suite — bewusst schlank gehalten.
 
 ## Bekannte Einschränkungen
 
