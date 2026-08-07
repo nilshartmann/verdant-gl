@@ -149,7 +149,7 @@ für die Execute-Session — der Plan-Agent wählt es aus dem Modellkatalog
 `.verdant-gl/models.md` (verfügbare Modelle mit Kosten und Auswahl-Heuristik).
 
 ```bash
-claude --model claude-opus-4-8 --effort medium
+claude --model claude-opus-5 --effort medium
 > /task-plan 42
 ```
 
