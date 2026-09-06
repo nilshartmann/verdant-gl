@@ -22,6 +22,7 @@
       "Bash(vc-task-start*)",
       "Bash(vc-task-finish*)",
       "Bash(vc-feature-new*)",
+      "Bash(vc-feature-finish*)",
       "Edit(.verdant-gl/tmp/**)"
     ]
   }

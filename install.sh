@@ -104,6 +104,14 @@ chmod +x "$DEST/.verdant-gl/scripts/"vc-*
 WORKFLOW_SETTINGS="$SRC/.claude/settings.json"
 PROJECT_SETTINGS="$DEST/.claude/settings.json"
 
+# Allow-Einträge, die frühere verdant-gl-Versionen gesynkt haben und die heute
+# falsch oder überflüssig sind. Der Merge ist sonst rein additiv, d.h. solche
+# Reste blieben in bereits installierten Projekten für immer stehen.
+# Beim Entfernen/Umbenennen einer Regel den alten Eintrag hier eintragen.
+OBSOLETE_ALLOW='[
+  "Write(.verdant-gl/tmp/**)"
+]'
+
 if [[ -f "$WORKFLOW_SETTINGS" ]]; then
   if [[ $AUTO_YES -eq 0 ]]; then
     read -r -p "Workflow-Permissions aus settings.json ins Projekt mergen? [y/N] " answer2
@@ -118,10 +126,10 @@ if [[ -f "$WORKFLOW_SETTINGS" ]]; then
       cp "$WORKFLOW_SETTINGS" "$PROJECT_SETTINGS"
       echo "settings.json angelegt."
     else
-      merged=$(jq -s '
+      merged=$(jq -s --argjson obsolete "$OBSOLETE_ALLOW" '
         .[0] as $proj |
         .[1] as $wf |
-        $proj | .permissions.allow = (($proj.permissions.allow // []) + ($wf.permissions.allow // []) | unique)
+        $proj | .permissions.allow = ((($proj.permissions.allow // []) - $obsolete) + ($wf.permissions.allow // []) | unique)
       ' "$PROJECT_SETTINGS" "$WORKFLOW_SETTINGS")
       printf '%s\n' "$merged" > "$PROJECT_SETTINGS"
       echo "settings.json gemergt."
