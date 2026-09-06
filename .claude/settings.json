@@ -22,7 +22,7 @@
       "Bash(vc-task-start*)",
       "Bash(vc-task-finish*)",
       "Bash(vc-feature-new*)",
-      "Write(.verdant-gl/tmp/**)"
+      "Edit(.verdant-gl/tmp/**)"
     ]
   }
 }
